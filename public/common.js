@@ -80,18 +80,19 @@ async function mottoCard(){
   const block=(label,text,y,maxF,col)=>{x.fillStyle='#FFC93C';x.font='700 34px "Space Mono", monospace';x.fillText(label,540,y);
     const words=text.split(' ');let f=maxF,lines=[];for(;f>=56;f-=6){x.font=`800 ${f}px Syne, sans-serif`;lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>940&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur);if(lines.length<=2&&lines.every(l=>x.measureText(l).width<=960))break}
     x.fillStyle=col;lines.forEach((l,i)=>x.fillText(l,540,y+f*1.05+i*f*1.02));return y+f*1.05+(lines.length-1)*f*1.02};
-  const end1=block(`MY ${W.year} WORD`,W.motto,520,150,'#fff');
-  x.fillStyle='rgba(255,255,255,.6)';x.font='800 60px Inter, sans-serif';x.fillText('↓',540,end1+120);
+  const end1=block(`MY ${W.year} WORD`,W.motto,W.word2027?520:760,170,'#fff');
+  if(W.word2027){x.fillStyle='rgba(255,255,255,.6)';x.font='800 60px Inter, sans-serif';x.fillText('↓',540,end1+120)}
   const end2=W.word2027?block(`MY ${W.year+1} WORD`,W.word2027,end1+230,200,'#FFC93C'):end1;
+  if(!W.word2027&&W.mottoDef){x.fillStyle='#fff';x.font='italic 400 56px "Instrument Serif", Georgia, serif';const ws=W.mottoDef.split(' ');let line='',y=end1+110;for(const w of ws){const t=line?line+' '+w:w;if(x.measureText(t).width>900&&line){x.fillText(line,540,y);line=w;y+=66}else line=t}x.fillText(line,540,y)}
   if(W.motto2027){x.fillStyle='#fff';x.font='italic 400 52px "Instrument Serif", Georgia, serif';const ws=W.motto2027.split(' ');let line='',y=end2+90;for(const w of ws){const t=line?line+' '+w:w;if(x.measureText(t).width>900&&line){x.fillText(line,540,y);line=w;y+=62}else line=t}x.fillText(line,540,y)}
   x.font='italic 400 52px "Instrument Serif", Georgia, serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText(W.share.archetype,540,1600);
-  x.fillStyle='#fff';x.font='700 38px Inter, sans-serif';x.fillText(`What's your ${W.year+1} word?`,540,1740);
+  x.fillStyle='#fff';x.font='700 38px Inter, sans-serif';x.fillText(`What's your ${W.year} word?`,540,1740);
   x.fillStyle='#FFC93C';x.font='800 40px Inter, sans-serif';x.fillText(W.friendUrl.replace(/^https?:\/\/(www\.)?/,''),540,1800);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 async function shareMotto(){
   const blob=await mottoCard(),file=new File([blob],`my-${W.year}-motto.png`,{type:'image/png'});
-  const text=`My ${W.year} word: ${W.motto}. My ${W.year+1} word: ${W.word2027||''}. What's yours? ${W.shareUrl||W.friendUrl}`;
+  const text=`My ${W.year} word: ${W.motto}. What's yours? ${W.shareUrl||W.friendUrl}`;
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }

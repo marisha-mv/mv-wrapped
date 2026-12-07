@@ -321,16 +321,7 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
   // Act 4 · The share moment
   S.push({ ch: f.first ? `${f.first}'s ${year}` : `Your ${year}`, share: true, k: 'Your card is ready' });
 
-  // Act 5 · Looking forward. A word for next year, from the law they haven't lived yet. About them, never a sale.
-  const nextLaw = left[0];
-  // Their goal for 2027: their archetype's area, or their second area if that word is already their 2026 word.
-  const AREA_KEY = { 'Body & Longevity': 'body', 'Business & Career': 'builder', 'Voice & Authority': 'authority', 'Soul & Spirit': 'mystic', 'Love & Connection': 'connection', Mind: 'mind', 'Life Vision': 'mind' };
-  const goals = [arch.key, ...((A?.list || []).map((x) => AREA_KEY[x.area]).filter(Boolean))];
-  const goalKey = goals.find((g) => GOAL_WORDS[g] && GOAL_WORDS[g][0] !== motto) || (arch.key === 'mind' ? 'builder' : 'mind');
-  const [word, wPos, wDef] = GOAL_WORDS[goalKey];
-  const motto27 = wDef;
-  S.push({ ch: `Your ${year + 1}`, k: `Your word for ${year + 1}`, big: word, cls: 'huge word', word: true,
-    def: [word, wPos, wDef], years: [[String(year), motto], [String(year + 1), word]], note: nextLaw ? NEXT_STEP[nextLaw.n] : 'Very few people live all ten laws in one year. Next year, go deeper into the ones that changed you most.' });
+  // Act 5 · No 2027 word for now (parked 7 Dec). The story ends on who they became, then the outro.
   S.push({ ch: `See you in ${year + 1}`, big: 'Stay _extraordinary._', sub: 'With love, Mindvalley', cls: 'name', outro: true, shareAgain: true });
 
   return {
@@ -338,7 +329,7 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
     archetype: { key: arch.key, name: arch.name, a1: arch.a1, a2: arch.a2, body: arch.body, traits: arch.traits },
     props: { crown: f.programs >= 3, flame: (f.streak || 0) >= 14 || f.days >= (f.yearly ? 120 : 30), lotus: f.meditations >= 50, spark: f.started.length >= 2 },
     lawsLived: lived.length, brules: br, teacher: f.teacher, slides: S, palette: arch.key,
-    motto, word2027: word, motto2027: motto27,
+    motto, mottoDef: mDef,
     share: { lived: lived.length, archetype: arch.name, traits: arch.traits, brule: br[0]?.belief || null, motto, skills: skills.slice(0, 3),
       status: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher}'s listeners` : f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of members` : null },
   };

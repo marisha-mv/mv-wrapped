@@ -41,7 +41,6 @@ test('the laws board shows all 10, lights only proven ones, and the rest become 
   assert.equal(board.length, 10);
   assert.equal(board.filter((l) => l.lived).length, w.lawsLived);
   assert.ok(board.filter((l) => l.lived).every((l) => l.proof));
-  assert.ok(w.slides.some((s) => s.word)); // the 2027 word closes the story
   assert.equal(w.slides.some((s) => s.cta), false); // nothing in the story sells
 });
 
@@ -109,10 +108,10 @@ test('journey: months, milestones and an honest comeback', () => {
   assert.equal(m.slides.some((s) => /came back/.test(s.big || '')), false); // no dip, no fake comeback
 });
 
-test('2026 word comes from the rarest law they lived; the 2027 word from the law still ahead', () => {
+test('2026 word comes from the rarest law they lived', () => {
   const p = buildWrapped(SAMPLES.priya, { stats: SAMPLE_STATS.priya });
   assert.equal(p.motto, 'Unf*ckwithable');
-  assert.equal(p.word2027, 'Visionaire'); // Mind Architect: her goal is her mind
+  assert.equal(p.slides.some((s) => s.word), false); // 2027 word parked
 });
 
 test('outcome language: a stranger understands what they worked on', async () => {
