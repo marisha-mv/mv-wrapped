@@ -5,3 +5,4 @@ node_modules/
 *.csv
 data/
 .DS_Store
+.kessel.json
