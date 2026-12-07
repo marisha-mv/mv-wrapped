@@ -216,3 +216,18 @@ T Sonia Choquette|bb216ba3-d451-45e6-ad7e-6fa6dffde5ab-square-1792333079362
 T Sonia Ricotti|3b9bd396-ad78-474a-b1ff-dff58d0ee578-square-1792326407417
 T Verna Myers|rechfKaiQs18ayBx5.jpg
 T Yogetsu Akasaka|21d0804c-74b4-4057-8021-f0e8bac0602e-square-1793798233554
+# Second pass of the Programs page (7 Dec 2026): Soul quests, Lifebook, start
+P Quantum Jumping|quantum|1792334718951
+P Sixth Sense Superpower|intuition|1792334786709
+P Speaking With Spirit|spirit|1792334682945
+P Success Magic|success-magic|1792334675175
+P The Art of Astral Projection|astral|1792334905402
+P The Art of Manifesting|manifesting|1792334762562
+P The Unbound Self|unbound|1792334645293
+P Ultra Presence|presence|1792334727131
+P Unlimited Abundance|abundance|1792334909772
+P Unlocking Transcendence|transcendence|1792335490607
+P Evercoach Accelerator|evercoach-accelerator|1792124266466
+P Lifebook|lifebook|1792123803200
+P Lifebook Mastery|lifebook-mastery|1792123863652
+P Lifebook Online|lifebook-online|1792124007799

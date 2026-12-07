@@ -98,3 +98,18 @@ test('rank stats only show when they flatter, and proofs use real lesson counts'
   const m = buildWrapped(SAMPLES.marco, { stats: SAMPLE_STATS.marco });
   assert.equal(m.slides.some((s) => /More consistent/.test(s.sub || '')), false); // top 31% is not shown
 });
+
+test('journey: months, milestones and an honest comeback', () => {
+  const p = buildWrapped(SAMPLES.priya, { stats: SAMPLE_STATS.priya });
+  const j = p.slides.find((s) => s.journey).journey;
+  assert.equal(j.months.length, 12);
+  assert.ok(j.milestones.length >= 3 && j.milestones.length <= 6);
+  assert.ok(j.milestones.some((m) => m.kind === 'back'));
+  assert.ok(p.slides.some((s) => /July.*got busy.*October.*came back/.test(s.big || '')));
+  const m = buildWrapped(SAMPLES.marco, { stats: SAMPLE_STATS.marco });
+  assert.equal(m.slides.some((s) => /came back/.test(s.big || '')), false); // no dip, no fake comeback
+});
+
+test('motto comes from the rarest law they lived', () => {
+  assert.equal(buildWrapped(SAMPLES.priya, { stats: SAMPLE_STATS.priya }).motto, 'Unf*ckwithable.');
+});

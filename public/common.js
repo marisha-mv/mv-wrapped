@@ -65,3 +65,26 @@ async function shareCard(format='story'){
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
+
+// The motto card: pure type, made to be posted. "My 2026 motto: Unf*ckwithable."
+async function mottoCard(){
+  await document.fonts.ready;
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+  const [b1,b2]=CARD_BG[W.palette]||['#7A12D4','#FF2E93'];const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,b1);g.addColorStop(1,b2);x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  x.save();x.translate(540,960);for(let a=0;a<36;a++){x.rotate(Math.PI/18);x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.moveTo(0,0);x.lineTo(-60,-1400);x.lineTo(60,-1400);x.closePath();x.fill()}x.restore();
+  x.textAlign='center';x.fillStyle='#FFC93C';x.font='700 38px "Space Mono", monospace';x.fillText(`MY ${W.year} MOTTO`,540,640);
+  // wrap the motto into up to 3 lines, as big as it fits
+  const words=W.motto.split(' ');let f=200,lines=[];
+  for(;f>=60;f-=6){x.font=`800 ${f}px Syne, sans-serif`;lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>940&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur);if(lines.length<=3&&lines.every(l=>x.measureText(l).width<=960))break}
+  x.fillStyle='#fff';const lh=f*1.02,y0=960-((lines.length-1)*lh)/2+f*.3;lines.forEach((l,i)=>x.fillText(l,540,y0+i*lh));
+  x.font='italic 400 64px "Instrument Serif", Georgia, serif';x.fillStyle='#FFC93C';x.fillText(W.share.archetype,540,y0+lines.length*lh+70);
+  x.fillStyle='#fff';x.font='700 38px Inter, sans-serif';x.fillText("What's your motto?",540,1740);
+  x.fillStyle='#FFC93C';x.font='800 40px Inter, sans-serif';x.fillText(W.friendUrl.replace(/^https?:\/\/(www\.)?/,''),540,1800);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function shareMotto(){
+  const blob=await mottoCard(),file=new File([blob],`my-${W.year}-motto.png`,{type:'image/png'});
+  const text=`My ${W.year} motto: ${W.motto} What's yours? ${W.shareUrl||W.friendUrl}`;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}

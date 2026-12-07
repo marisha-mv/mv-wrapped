@@ -57,6 +57,31 @@ body{display:grid;place-items:center;background:radial-gradient(circle at 30% 20
 .cov.gen::after{content:"";position:absolute;inset:14%;border:2px solid rgba(255,255,255,.4);border-radius:var(--cr)}
 .cov .ct{position:absolute;left:9%;right:9%;bottom:8%;z-index:1;font:800 8cqw/1.04 Syne,sans-serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .cov .cm{position:absolute;left:9%;top:8%;z-index:1;font:700 5.5cqw 'Space Mono',monospace;letter-spacing:.14em;color:rgba(255,255,255,.9)}
+/* Journey: twelve months rise one by one, milestones pin to their month */
+.jchart{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;align-items:end;height:170px;padding-top:26px;position:relative}
+.jcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;position:relative}
+.jbar{width:100%;border-radius:7px 7px 3px 3px;background:rgba(255,255,255,.28);height:4%;transition:height .5s cubic-bezier(.3,1.4,.5,1),background .3s}
+.jcol.lit .jbar{background:#fff}.jcol.peak.lit .jbar{background:var(--gold);box-shadow:0 0 22px rgba(255,201,60,.7)}.jcol.dip.lit .jbar{background:rgba(255,255,255,.45)}
+.jcol span{font:800 10px 'Space Mono',monospace;opacity:.8}
+.jcol i{position:absolute;top:-22px;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(255,201,60,.3);opacity:0;transform:scale(0);transition:all .35s cubic-bezier(.3,1.6,.5,1)}
+.jcol.lit i{opacity:1;transform:none}
+.slide.dark .jbar{background:rgba(23,12,43,.18)}.slide.dark .jcol.lit .jbar{background:var(--ink)}
+.jlist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
+.jlist li{display:flex;gap:10px;align-items:center;font:700 15px/1.3 Inter,sans-serif;opacity:0;transform:translateX(-14px);transition:all .45s cubic-bezier(.2,.8,.2,1)}
+.jlist li.on{opacity:1;transform:none}
+.jlist b{flex:none;min-width:44px;padding:5px 8px;border-radius:999px;background:#fff;color:var(--mv);font:800 11px 'Space Mono',monospace;text-align:center;letter-spacing:.06em}
+.jlist li.jk-peak b{background:var(--gold);color:var(--ink)}.jlist li.jk-back b{background:var(--pink);color:#fff}.jlist li.jk-dip.on{opacity:.75}
+/* Areas */
+.areas{display:grid;gap:10px}
+.area{display:grid;gap:6px}
+.area .lab{display:flex;justify-content:space-between;font:800 15px Inter}
+.area .tr{height:12px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
+.area .tr i{display:block;height:100%;width:0;border-radius:999px;background:#fff;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.area:first-child .tr i{background:var(--gold)}
+.slide.on .area .tr i{width:var(--w)}
+.slide.dark .area .tr{background:rgba(23,12,43,.15)}.slide.dark .area .tr i{background:var(--ink)}
+/* Motto */
+.big.motto{font-size:clamp(40px,12vw,68px);line-height:.95}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .tile{display:grid;gap:7px;position:relative;color:var(--fg)}
 .tile span{font:700 12.5px/1.25 Inter,sans-serif}
@@ -217,6 +242,11 @@ function slideHTML(s,i){
   if(s.board){
     body=`<div ${r('boardhead')}><span class="k">${h(s.k)}</span><span class="counter">0<small>/10</small></span></div>
       <div class="board">${s.board.map(l=>`<div class="law" data-lived="${l.lived?1:0}"><span class="num">${l.n}</span><b>${h(l.name)}</b>${l.proof?`<small>${h(l.proof)}</small>`:''}</div>`).join('')}</div>`;
+  } else if(s.journey){
+    const J=s.journey,mx=Math.max(...J.months,1),ML='JFMAMJJASOND',pins=new Set(J.milestones.map(x=>x.m));
+    body=`<div ${r()}><span class="k">${h(s.k)}</span></div>
+      <div class="jchart">${J.months.map((d,i)=>`<div class="jcol ${i===J.peak?'peak':''} ${i===J.dip?'dip':''}" data-h="${Math.max(4,Math.round(d/mx*100))}">${pins.has(i)?'<i></i>':''}<div class="jbar"></div><span>${ML[i]}</span></div>`).join('')}</div>
+      <ul class="jlist">${J.milestones.map(x=>`<li class="jk-${x.kind}" data-m="${x.m}"><b>${h(x.month.slice(0,3).toUpperCase())}</b>${h(x.text)}</li>`).join('')}</ul>`;
   } else if(s.guess){
     body=`<div ${r()}><span class="k">${h(s.k)}</span></div>${big}
       <div class="opts">${s.guess.options.map(v=>`<button ${r('opt')} type="button" data-v="${v}">${v} <small>days</small></button>`).join('')}</div>`;
@@ -238,6 +268,7 @@ function slideHTML(s,i){
     ${s.share?`<div ${r('preview')}><img id="cardprev" alt="Your share card"></div>`:''}
     ${big}
     ${s.together?`<div ${r('together-field')}><canvas class="tf"></canvas></div>`:''}
+    ${s.areas?`<div class="areas">${s.areas.map(a=>`<div ${r('area')}><div class="lab"><span>${h(a.area)}</span><span>${a.pct}%</span></div><div class="tr"><i style="--w:${a.pct}%"></i></div></div>`).join('')}</div>`:''}
     ${s.sub&&!s.tiles?`<p ${r()}><span class="sub" ${s.afterGuess?'data-aftersub="1"':''}>${h(s.sub)}</span></p>`:''}
     ${s.badge?`<div ${r('badge')}>${h(s.badge)}</div>`:''}
     ${s.tribe?`<div ${r('tribe')}><span class="dots"><span></span><span></span><span></span></span>${h(s.tribe)}</div>`:''}
@@ -246,6 +277,7 @@ function slideHTML(s,i){
     ${s.locked?`<ul class="locked">${s.locked.map(l=>`<li ${r()}><i>${l.n}</i>${h(l.name)}</li>`).join('')}</ul>`:''}
     ${s.share?`<div ${r('row')}><button class="btn" id="share" type="button">Share to Stories</button><button class="btn ghost" id="save" type="button">Post to feed</button></div>
       <div ${r('row')}><label class="btn ghost" for="selfie" style="cursor:pointer">Add my photo</label><input id="selfie" type="file" accept="image/*" hidden></div>`:''}
+    ${s.motto?`<div ${r('row')}><button class="btn" data-motto="1" type="button">Share my motto</button></div>`:''}
     ${s.shareAgain?`<div ${r('row')}><button class="btn" data-share="1" type="button">Share my Wrapped</button></div>`:''}`;
   }
   return `<section class="slide ${s.outro?'outro':''} ${p[3]?'dark':''}" data-i="${i}" style="--c1:${p[0]};--c2:${p[1]};--glow:${p[2]}"><div class="bg"><i></i><i></i><b></b></div><div class="inner">${body}</div></section>`;
@@ -281,10 +313,12 @@ function render(){
   const reduce=still||matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur=0,t0=0,hold=false,downAt=0,timers=[],started=false,guess=null,revealed={},stopField=null;
   slides.forEach(sl=>sl.querySelectorAll('[data-aftersub]').forEach(e=>e.dataset.orig=e.textContent));
-  const dur=i=>S[i].board?1600+S[i].board.filter(l=>l.lived).length*650+1800:S[i].reveal?7500:S[i].strike?8500:S[i].tiles?6500:S[i].tease?3400:S[i].together?6500:5600;
-  const waits=i=>S[i].share||S[i].outro||(S[i].guess&&guess==null)||(S[i].hold&&!revealed[i]);
+  const dur=i=>S[i].journey?500+12*380+3500:S[i].areas?6500:S[i].motto?6000:S[i].board?1600+S[i].board.filter(l=>l.lived).length*650+1800:S[i].reveal?7500:S[i].strike?8500:S[i].tiles?6500:S[i].tease?3400:S[i].together?6500:5600;
+  const waits=i=>S[i].share||S[i].outro||S[i].motto&&false||(S[i].guess&&guess==null)||(S[i].hold&&!revealed[i]);
   const count=el=>{const n=+el.dataset.count,suf=el.dataset.suffix||'',fin=n.toLocaleString('en-US')+suf;if(reduce){el.textContent=fin;return}const st=performance.now()+250;let k=0;
     (function f(t){const p=Math.max(0,Math.min(1,(t-st)/1300)),v=Math.round(n*(1-Math.pow(1-p,4)));el.textContent=v.toLocaleString('en-US')+suf;if(p<1&&(k++%3===0))sfxTick();if(p<1)requestAnimationFrame(f)})(performance.now())};
+  const playJourney=sl=>{const cols=[...sl.querySelectorAll('.jcol')],items=[...sl.querySelectorAll('.jlist li')];cols.forEach(c=>{c.classList.remove('lit');c.querySelector('.jbar').style.height='4%'});items.forEach(li=>li.classList.remove('on'));
+    cols.forEach((c,i)=>{const go=()=>{c.classList.add('lit');c.querySelector('.jbar').style.height=c.dataset.h+'%';sfxTick();items.filter(li=>+li.dataset.m===i).forEach(li=>{li.classList.add('on');buzz(12)});if(c.classList.contains('peak'))buzz(25)};reduce?go():timers.push(setTimeout(go,500+i*380))})};
   const lightBoard=sl=>{const laws=[...sl.querySelectorAll('.law')],ctr=sl.querySelector('.counter');laws.forEach(l=>l.classList.remove('lit'));let lit=0;const set=()=>ctr.innerHTML=`${lit}<small>/10</small>`;set();
     laws.filter(l=>l.dataset.lived==='1').forEach((l,j)=>{const go=()=>{l.classList.add('lit');lit++;set();sfxTick();buzz(15)};reduce?go():timers.push(setTimeout(go,900+j*650))})};
   const revealHold=(sl,i)=>{if(revealed[i])return;revealed[i]=true;sl.querySelector('.holdbtn').classList.add('hidden');const w=sl.querySelector('.reveal-wrap');w.classList.remove('hidden');
@@ -296,7 +330,7 @@ function render(){
     const c=sl.querySelector('.reveal-wrap')?null:sl.querySelector('[data-count]');if(c)c.textContent=(+c.dataset.count).toLocaleString('en-US')+(c.dataset.suffix||'');
     if(s.share){const im=sl.querySelector('#cardprev');if(im&&!im.src)card('story').then(b=>{im.src=URL.createObjectURL(b);setTimeout(()=>fit(sl),50)})}
     if(s.hold&&reduce)revealHold(sl,cur);
-    fit(sl);if(c)count(c);if(s.board)lightBoard(sl);if(s.together){const cv=sl.querySelector('canvas.tf');if(cv)stopField=togetherField(cv)}
+    fit(sl);if(c)count(c);if(s.board)lightBoard(sl);if(s.journey)playJourney(sl);if(s.together){const cv=sl.querySelector('canvas.tf');if(cv)stopField=togetherField(cv)}
     if(s.reveal){sfxBoom();buzz([20,30,50]);if(!reduce)setTimeout(()=>confetti(160),350)}else if(started)sfxWhoosh()};
   (function tick(t){if(started){if(waits(cur)){if(S[cur].share||S[cur].outro)bars[cur].style.width='100%'}else if(!hold&&!reduce){const p=Math.min(1,(t-t0)/dur(cur));bars[cur].style.width=p*100+'%';if(p>=1)show(cur+1)}}requestAnimationFrame(tick)})(0);
   slides.forEach((sl,i)=>{const b=sl.querySelector('.holdbtn');if(!b)return;const circ=b.querySelector('circle');let st=0,raf=0;
@@ -326,7 +360,8 @@ function render(){
   // The photo stays on the phone: it is drawn into the card locally and never uploaded.
   if(sf)sf.onchange=()=>{const f=sf.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{W.selfie=rd.result;const im=document.getElementById('cardprev');card('story').then(b=>{im.src=URL.createObjectURL(b)})};rd.readAsDataURL(f)};
   phone.querySelectorAll('[data-share]').forEach(b=>b.onclick=e=>{e.stopPropagation();shareCard('story')});
-  if(W.demo&&/card=/.test(location.search))card(new URLSearchParams(location.search).get('card')==='feed'?'feed':'story').then(b=>{const i=new Image();i.src=URL.createObjectURL(b);i.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;z-index:40';document.body.appendChild(i)});
+  phone.querySelectorAll('[data-motto]').forEach(b=>b.onclick=e=>{e.stopPropagation();shareMotto()});
+  if(W.demo&&/card=/.test(location.search))(new URLSearchParams(location.search).get('card')==='motto'?mottoCard():card(new URLSearchParams(location.search).get('card')==='feed'?'feed':'story')).then(b=>{const i=new Image();i.src=URL.createObjectURL(b);i.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;z-index:40';document.body.appendChild(i)});
 }
 </script>
 </body>

@@ -67,8 +67,33 @@ function loadPairs(path) {
   return out;
 }
 
-export function loadWarehouse({ stats = process.env.YEAR_STATS_CSV, quests = process.env.QUESTS_CSV, teachers = process.env.TEACHERS_CSV } = {}) {
+const monthIdx = (v) => { const m = /^(\d{4})-(\d{2})/.exec(String(v)) || /(\w+) (\d{4})/.exec(String(v)); if (!m) return null;
+  if (/^\d+$/.test(m[2]) && m[1].length === 4) return Number(m[2]) - 1;
+  const names = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']; const i = names.indexOf(String(m[1]).slice(0, 3).toLowerCase()); return i < 0 ? null : i; };
+
+export function loadWarehouse({ stats = process.env.YEAR_STATS_CSV, quests = process.env.QUESTS_CSV, teachers = process.env.TEACHERS_CSV,
+  monthsH1 = process.env.MONTHS_H1_CSV, monthsH2 = process.env.MONTHS_H2_CSV, milestones = process.env.MILESTONES_CSV } = {}) {
   const map = loadYearStats(stats);
+  // Month by month (Metabase 38814 + 38815): user_id, month, days
+  for (const path of [monthsH1, monthsH2]) {
+    if (!path || !existsSync(path)) continue;
+    const [, ...rows] = parseCSV(readFileSync(path, 'utf8'));
+    for (const [id, month, d] of rows) {
+      const i = monthIdx(month); if (!id || i == null) continue;
+      const v = map.get(id) || {}; v.months = v.months || Array(12).fill(0); v.months[i] = Number(d) || 0; map.set(id, v);
+    }
+  }
+  // When each quest started and finished (Metabase 38816): user_id, quest, event, month, n
+  if (milestones && existsSync(milestones)) {
+    const [, ...rows] = parseCSV(readFileSync(milestones, 'utf8'));
+    for (const [id, quest, ev, month] of rows) {
+      const i = monthIdx(month); if (!id || !quest || i == null) continue;
+      const v = map.get(id) || {}; v.questTimeline = v.questTimeline || {}; const t = v.questTimeline[quest] || (v.questTimeline[quest] = {});
+      if (/page_completed/.test(ev)) t.start = t.start == null ? i : Math.min(t.start, i);
+      if (/quest_completed/.test(ev)) t.finish = t.finish == null ? i : Math.min(t.finish, i);
+      map.set(id, v);
+    }
+  }
   for (const [id, list] of loadPairs(quests)) {
     const s = map.get(id) || {};
     const sorted = list.sort((a, b) => b[1] - a[1]);

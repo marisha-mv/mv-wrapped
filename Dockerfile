@@ -4,6 +4,7 @@ COPY package.json ./
 COPY src ./src
 COPY public ./public
 COPY covers.json ./covers.json
+COPY areas.json ./areas.json
 ENV PORT=8080 NODE_ENV=production
 USER node
 EXPOSE 8080

@@ -58,6 +58,51 @@ export const LAWS = [
   { n: 10, name: 'Embrace Your Quest',                  short: 'Embrace Your Quest',          unlock: null },
 ];
 
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const AREA_INFO = { Mind: 'Mind', Entrepreneur: 'Business & Career', Soul: 'Soul & Spirit', Longevity: 'Body & Longevity', Connection: 'Love & Connection', Authority: 'Voice & Authority', Lifebook: 'Life Vision' };
+// One motto per law, phrased the way people would actually post it.
+export const MOTTOS = { 1: 'I write my own rules.', 2: 'Not my brule.', 3: 'Peace is a practice.', 4: 'I upgraded my reality.', 5: 'Small steps. Every day.',
+  6: 'I bend reality.', 7: 'Joy first. Goals second.', 8: 'I see it. I build it.', 9: 'Unf*ckwithable.', 10: "I'm on a quest." };
+const LAW_RARITY = [9, 7, 8, 6, 10, 4, 2, 3, 5, 1]; // the rarest law someone lived says the most about them
+
+// Their year as a story: start, quests begun and finished, the quiet month and the comeback, the peak.
+export function journey(f, year) {
+  const m = f.months; if (!m || m.filter((d) => d > 0).length < 3) return null;
+  const first = m.findIndex((d) => d > 0), active = m.filter((d) => d > 0), avg = active.reduce((a, b) => a + b, 0) / active.length;
+  const peak = m.indexOf(Math.max(...m));
+  const ms = [];
+  const at = (i, text, kind, w) => ms.push({ m: i, month: MONTHS[i], text, kind, w });
+  const tl = f.questTimeline || {};
+  const startsIn = (i) => Object.entries(tl).filter(([, t]) => t.start === i).map(([q]) => q);
+  const s0 = startsIn(first);
+  at(first, s0.length ? `You started ${s0[0]}` : 'You began', 'start', 10);
+  for (const [q, t] of Object.entries(tl)) {
+    if (t.finish != null) at(t.finish, `You finished ${q}`, 'finish', 8);
+    else if (t.start != null && t.start !== first) at(t.start, `You started ${q}`, 'start', 4);
+  }
+  // A quiet month after a strong start, then a month back at or above average: the comeback.
+  let dip = -1, back = -1;
+  for (let i = first + 1; i < 11; i++) if (m[i] <= Math.max(1, avg * 0.35) && m.slice(first, i).some((d) => d >= avg)) { dip = i; break; }
+  if (dip > 0) back = m.findIndex((d, i) => i > dip && d >= avg);
+  if (dip > 0 && back > 0) { at(dip, 'Life got busy', 'dip', 7); at(back, 'You came back', 'back', 9); } else { dip = -1; back = -1; }
+  at(peak, `Your strongest month: ${m[peak]} days`, 'peak', 9);
+  const byMonth = new Map();
+  for (const x of ms.sort((a, b) => b.w - a.w)) if (!byMonth.has(x.m) && byMonth.size < 6) byMonth.set(x.m, x);
+  return { months: m, milestones: [...byMonth.values()].sort((a, b) => a.m - b.m), peak, dip, back };
+}
+
+export function areaShares(f, areas) {
+  if (!areas) return null;
+  const norm = (t) => String(t).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const tot = {};
+  for (const [q, n] of Object.entries(f.questLessons || {})) { const a = areas[norm(q)]; if (a) tot[a] = (tot[a] || 0) + (n || 1); }
+  if (!Object.keys(tot).length) for (const q of f.quests) { const a = areas[norm(q)]; if (a) tot[a] = (tot[a] || 0) + 1; }
+  const sum = Object.values(tot).reduce((a, b) => a + b, 0); if (!sum) return null;
+  const list = Object.entries(tot).map(([a, n]) => ({ area: AREA_INFO[a] || a, pct: Math.round((n / sum) * 100) })).sort((a, b) => b.pct - a.pct);
+  const unexplored = ['Connection', 'Longevity', 'Soul', 'Mind', 'Entrepreneur', 'Authority'].filter((a) => !tot[a]).map((a) => AREA_INFO[a]);
+  return { list, unexplored };
+}
+
 const nameOf = (x) => (typeof x === 'string' ? x : x && (x.name || x.title || x.slug)) || null;
 const names = (arr, n = 3) => (Array.isArray(arr) ? arr.map(nameOf).filter(Boolean).slice(0, n) : []);
 const yearOf = (d) => (d ? new Date(d).getUTCFullYear() : null);
@@ -82,6 +127,8 @@ export function facts(ctx, stats, year) {
     questLessons: s.questLessons || {},
     daysTopPct: s.daysTopPct ?? null,
     community: s.community || null,
+    months: s.months || null,
+    questTimeline: s.questTimeline || null,
     teacherTopPct: s.teacherTopPct ?? null,
     teacher: s.topTeacher || names(u.topMeditationTeachers, 1)[0] || names(u.topQuestTeachers, 1)[0] || null,
     topMeditations: names(u.topMeditations),
@@ -165,7 +212,7 @@ const NEXT_STEP = {
   10: 'Ask yourself what you would do if you knew you could not fail. Then start small.',
 };
 
-export function buildWrapped(ctx, { year = 2026, stats = null } = {}) {
+export function buildWrapped(ctx, { year = 2026, stats = null, areas = null } = {}) {
   if (ctx && !ctx.found && !stats) return { ok: false, reason: 'not_found' };
   if (!ctx?.usage && !stats) return { ok: false, reason: 'not_enough_activity', firstName: ctx?.firstName || null };
   const f = facts(ctx, stats, year);
@@ -183,6 +230,15 @@ export function buildWrapped(ctx, { year = 2026, stats = null } = {}) {
   S.push({ ch: `Your ${year}`, big: f.first ? `${f.first}, ${year} tried to keep you _busy._` : `${year} tried to keep you _busy._`, sub: 'Work. Family. The news. A thousand notifications.', cls: 'name', stack: f.quests.length ? f.quests : f.topMeditations });
   S.push({ ch: `Your ${year}`, big: 'You still made time for _you._', sub: "Here's what you did with it.", cls: 'name' });
 
+  // Act 1b · The journey, January to December
+  const J = journey(f, year);
+  if (J) {
+    S.push({ ch: 'Your year', big: `Let's go back to _${MONTHS[J.milestones[0].m]}._`, cls: 'name', sub: 'Your year, month by month.' });
+    S.push({ ch: 'Your year', k: `Your ${year}, month by month`, journey: J });
+    if (J.back > 0) S.push({ ch: 'Your year', big: `_${MONTHS[J.dip]}_ got busy. In _${MONTHS[J.back]}_, you came back.`, cls: 'name',
+      sub: "That's the whole game. Not never falling off. Always coming back." });
+  }
+
   // Act 2 · Proof that builds
   if (f.days && f.yearly && f.days >= 20) {
     // A guessing game before the reveal. Most people guess low, which makes the real number feel like a win.
@@ -195,10 +251,10 @@ export function buildWrapped(ctx, { year = 2026, stats = null } = {}) {
   if (f.days) S.push({ ch: 'Chapter 1 · Showing up', afterGuess: f.yearly && f.days >= 20, k: f.yearly ? `Days you showed up in ${year}` : 'Days you practised, last 90', big: fmt(f.days), count: f.days, cls: 'huge',
     sub: f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of Mindvalley members.` : f.streak >= 7 ? `Longest streak: ${f.streak} days in a row.` : 'Every one a choice you made for yourself.',
     badge: f.daysTopPct && f.daysTopPct <= 25 && f.streak >= 7 ? `Longest streak: ${f.streak} days` : null });
-  if (f.meditations) S.push({ ch: 'Chapter 1 · Showing up', k: 'Meditations you finished', big: fmt(f.meditations), count: f.meditations, cls: 'huge',
+  if (f.meditations && !f.community?.meditations) S.push({ ch: 'Chapter 1 · Showing up', k: 'Meditations you finished', big: fmt(f.meditations), count: f.meditations, cls: 'huge',
     sub: 'Finished, not just started. Minutes where the world had to wait.' });
   if (f.community?.meditations && f.meditations) S.push({ ch: 'Chapter 1 · Showing up', k: `Together, Mindvalley members finished`, big: fmt(f.community.meditations), count: f.community.meditations, cls: 'huge frac', together: true,
-    sub: `meditations in ${year}. ${fmt(f.meditations)} of them were yours.` });
+    sub: `meditations in ${year}. ${fmt(f.meditations)} of them were yours. Finished, not just started.` });
   if (f.teacher) S.push({ ch: 'Chapter 2 · Your guides', k: 'The voice in your ear this year', big: f.teacher, cls: 'name',
     badge: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher.split(' ')[0]}'s listeners` : null,
     ring: f.teacherTopPct && f.teacherTopPct <= 20 ? `TOP ${f.teacherTopPct}% OF ${f.teacher.toUpperCase()}'S LISTENERS` : `${f.teacher.toUpperCase()} · ${year}`,
@@ -206,6 +262,9 @@ export function buildWrapped(ctx, { year = 2026, stats = null } = {}) {
     portrait: f.teacher, tiles: f.topMeditations, sub: f.topMeditations.length ? 'Your most played:' : '' });
   if (f.quests.length) S.push({ ch: 'Chapter 2 · Your guides', k: 'The quests you took on', big: `${f.quests.length === 1 ? 'One quest.' : `${f.quests.length} quests.`} _Real_ change.`, cls: 'name',
     tiles: f.quests, done: true, sub: f.lessons ? `${fmt(f.lessons)} lessons this year.` : '' });
+  const A = areaShares(f, areas);
+  if (A && A.list.length) S.push({ ch: 'Chapter 2 · Your guides', k: 'Where your curiosity went', big: A.list.length === 1 ? `All in on _${A.list[0].area}._` : `Mostly _${A.list[0].area}._`, cls: 'name',
+    areas: A.list.slice(0, 4), sub: A.unexplored.length ? `Still unexplored: ${A.unexplored.slice(0, 2).join(' and ')}. Maybe ${year + 1} is the year.` : 'You explored every corner of Mindvalley.' });
   if (br.length) S.push({ ch: 'Chapter 3 · The old you', k: 'Brules you broke', big: 'Remember when you said…', cls: 'name', strike: br,
     sub: 'Rules you were handed and never chose. You proved them wrong.' });
 
@@ -218,6 +277,11 @@ export function buildWrapped(ctx, { year = 2026, stats = null } = {}) {
   const tribe = f.community?.archetypes?.[arch.key];
   S.push({ ch: 'Chapter 5 · Who you became', reveal: true, big: arch.name, cls: 'name', traits: arch.traits, power: arch.power,
     tribe: tribe ? `You're one of ${fmt(tribe)} ${arch.name.replace(/^The /, '')}s in the Mindvalley family.` : null });
+
+  const mottoLaw = LAW_RARITY.find((n) => lived.some((l) => l.n === n));
+  const motto = MOTTOS[mottoLaw];
+  S.push({ ch: 'Chapter 5 · Who you became', k: `Your ${year} motto`, big: motto, cls: 'name motto', motto: true,
+    sub: `From the law you lived hardest: ${LAWS.find((l) => l.n === mottoLaw).name}.` });
 
   // Act 4 · The share moment
   S.push({ ch: f.first ? `${f.first}'s ${year}` : `Your ${year}`, share: true, k: 'Your card is ready' });
@@ -235,7 +299,8 @@ export function buildWrapped(ctx, { year = 2026, stats = null } = {}) {
     archetype: { key: arch.key, name: arch.name, a1: arch.a1, a2: arch.a2, body: arch.body, traits: arch.traits },
     props: { crown: f.programs >= 3, flame: (f.streak || 0) >= 14 || f.days >= (f.yearly ? 120 : 30), lotus: f.meditations >= 50, spark: f.started.length >= 2 },
     lawsLived: lived.length, brules: br, teacher: f.teacher, slides: S, palette: arch.key,
-    share: { lived: lived.length, archetype: arch.name, traits: arch.traits, brule: br[0]?.belief || null,
+    motto,
+    share: { lived: lived.length, archetype: arch.name, traits: arch.traits, brule: br[0]?.belief || null, motto,
       status: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher}'s listeners` : f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of members` : null },
   };
 }
