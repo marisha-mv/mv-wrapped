@@ -8,6 +8,16 @@ import { readFileSync } from 'node:fs';
 import { buildWrapped } from './wrapped.mjs';
 import { getCustomer, crmConfigured } from './crm.mjs';
 import { SAMPLES, SAMPLE_STATS } from './samples.mjs';
+// Production: each member's yearly record lives in the Kessel Postgres database (loaded by scripts/build-members.mjs).
+let pool = null;
+if (process.env.DATABASE_URL) { const { default: pg } = await import('pg'); pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 }); }
+let communityCache = null;
+async function dbStats(id, prefix) {
+  if (!pool) return null;
+  if (!communityCache) { const c = await pool.query('SELECT data FROM wrapped_members WHERE id = $1', ['__community__']); communityCache = c.rows[0]?.data || {}; }
+  const r = await pool.query('SELECT data FROM wrapped_members WHERE id = ANY($1) LIMIT 1', [[String(id), `${prefix}${id}`]]);
+  return r.rows[0] ? { ...r.rows[0].data, community: communityCache } : null;
+}
 import { loadWarehouse } from './yearstats.mjs';
 
 const PORT = Number(process.env.PORT || 8080);
@@ -72,8 +82,8 @@ async function handleWrapped(res, url) {
   if (Date.now() > LINKS_OPEN_UNTIL) return message(res, 410, 'Wrapped has closed for this year', 'See you next December.');
   if (!validSignature(u, s)) return message(res, 403, 'This link does not work', 'Open the link from your Mindvalley email again. Links only open your own Wrapped.');
   const prefix = process.env.CRM_ID_PREFIX ?? 'auth0|';
-  const stats = YEAR_STATS.get(String(u)) || YEAR_STATS.get(`${prefix}${u}`) || null; // warehouse ids are auth0|<id>
   try {
+    const stats = (await dbStats(u, prefix)) || YEAR_STATS.get(String(u)) || YEAR_STATS.get(`${prefix}${u}`) || null; // warehouse ids are auth0|<id>
     // The CRM adds first name, library and pathways when a key is set. Without it, the warehouse alone tells the story.
     let ctx = null;
     if (crmConfigured()) {
