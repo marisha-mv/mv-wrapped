@@ -14,8 +14,7 @@ export const SAMPLES = {
     profile: { ageBracket: '35-44' },
     usage: {
       lastActiveOn: '2026-12-05', activeDays90d: 61, meditationPlays: 248, meditationCompletions: 212,
-      topMeditations: [{ id: '1', name: 'The 6 Phase' }, { id: '2', name: 'Morning Ritual' }, { id: '3', name: 'Deep Rest' }],
-      topMeditationTeachers: [{ id: 't1', name: 'Vishen' }], topQuests: [{ id: 'q1', name: 'Superbrain' }, { id: 'q2', name: 'Be Extraordinary' }, { id: 'q3', name: 'Unlimited Abundance' }],
+      topMeditationTeachers: [{ id: 't1', name: 'Vishen Lakhiani' }], topQuests: [{ id: 'q1', name: 'Superbrain' }, { id: 'q2', name: 'Be Extraordinary' }, { id: 'q3', name: 'The 3 Most Important Questions' }],
       topQuestTeachers: [{ id: 't2', name: 'Jim Kwik' }], currentQuest: { id: 'q2', name: 'Be Extraordinary', lessonsDone: 14 }, computedAt: '2026-12-06',
     },
   },
@@ -26,18 +25,18 @@ export const SAMPLES = {
     pathways: [{ name: 'Ageless Body' }],
     purchases: [{ product: 'WildFit', kind: 'new', at: '2026-04-10', refunded: false }],
     profile: { ageBracket: '45-54' },
-    usage: { activeDays90d: 22, meditationPlays: 40, meditationCompletions: 31, topMeditations: [{ name: 'Sleep Deeply' }], topMeditationTeachers: [], topQuests: [{ name: 'WildFit' }], topQuestTeachers: [{ name: 'Eric Edmeades' }], currentQuest: { name: 'WildFit', lessonsDone: 9 } },
+    usage: { activeDays90d: 22, meditationPlays: 40, meditationCompletions: 31, topMeditationTeachers: [], topQuests: [{ name: 'Wildfit' }, { name: '10X Fitness' }], topQuestTeachers: [{ name: 'Eric Edmeades' }], currentQuest: { name: 'Wildfit', lessonsDone: 9 } },
   },
   aisha: {
     found: true, synthetic: true, firstName: 'Aisha',
     membership: { kind: 'annual', active: true, since: '2024-05-02' },
-    programs: [{ slug: 'ai-mastery' }, { slug: 'silva-ultramind' }, { slug: 'speaking-for-leaders' }, { slug: 'lifebook-online' }],
+    programs: [{ slug: 'ai-first-founder' }, { slug: 'ultramind' }, { slug: 'speak' }, { slug: 'lifebook-online' }],
     pathways: [{ name: 'Exponential Entrepreneur' }, { name: 'Authority' }],
-    purchases: [{ product: 'AI Mastery', kind: 'new', at: '2026-03-01' }, { product: 'Speaking for Leaders', kind: 'new', at: '2026-08-15' }],
+    purchases: [{ product: 'AI First Founder', kind: 'new', at: '2026-03-01' }, { product: 'Speak and Inspire', kind: 'new', at: '2026-08-15' }],
     profile: { ageBracket: '45-54' },
-    usage: { activeDays90d: 34, meditationPlays: 70, meditationCompletions: 58, topMeditations: [{ name: 'Silva Centering' }, { name: 'Gratitude' }],
-      topMeditationTeachers: [{ name: 'Laura Silva' }], topQuests: [{ name: 'AI Mastery' }, { name: 'Speaking for Leaders' }, { name: 'Silva Ultramind' }],
-      topQuestTeachers: [], currentQuest: { name: 'AI Mastery', lessonsDone: 22 } },
+    usage: { activeDays90d: 34, meditationPlays: 70, meditationCompletions: 58,
+      topMeditationTeachers: [{ name: 'Emily Fletcher' }], topQuests: [{ name: 'AI First Founder' }, { name: 'Speak and Inspire' }, { name: 'The Silva Ultramind System' }],
+      topQuestTeachers: [], currentQuest: { name: 'AI First Founder', lessonsDone: 22 } },
   },
   newbie: {
     found: true, synthetic: true, firstName: 'Sam', programs: [{ slug: 'silva-ultramind' }], pathways: [], purchases: [{ product: 'Silva Ultramind', kind: 'new', at: '2026-11-28' }],
@@ -47,13 +46,13 @@ export const SAMPLES = {
 
 // Full-year warehouse stats for the same made-up people (shape of sql/year_stats_2026.sql).
 export const SAMPLE_STATS = {
-  priya: { daysTopPct: 6, teacherTopPct: 4, questLessons: { Superbrain: 41, 'Be Extraordinary': 33, 'Unlimited Abundance': 22 }, activeDays: 187, longestStreak: 41, meditationsCompleted: 212, lessonsCompleted: 96, questsCompleted: 2, topTeacher: 'Vishen', topQuests: ['Superbrain', 'Be Extraordinary', 'Unlimited Abundance'] },
-  marco: { daysTopPct: 31, teacherTopPct: 22, questLessons: { WildFit: 38 }, activeDays: 74, longestStreak: 12, meditationsCompleted: 31, lessonsCompleted: 38, questsCompleted: 1, topTeacher: 'Eric Edmeades', topQuests: ['WildFit'] },
-  aisha: { daysTopPct: 14, teacherTopPct: 9, questLessons: { 'AI Mastery': 30, 'Speaking for Leaders': 18, 'Silva Ultramind': 16 }, activeDays: 131, longestStreak: 23, meditationsCompleted: 58, lessonsCompleted: 64, questsCompleted: 1, topTeacher: 'Laura Silva', topQuests: ['AI Mastery', 'Speaking for Leaders', 'Silva Ultramind'] },
+  priya: { daysTopPct: 6, teacherTopPct: 4, questLessons: { Superbrain: 41, 'Be Extraordinary': 33, 'The 3 Most Important Questions': 22 }, activeDays: 187, longestStreak: 41, meditationsCompleted: 212, lessonsCompleted: 96, questsCompleted: 2, topTeacher: 'Vishen Lakhiani', topQuests: ['Superbrain', 'Be Extraordinary', 'The 3 Most Important Questions'] },
+  marco: { daysTopPct: 31, teacherTopPct: 22, questLessons: { Wildfit: 31, '10X Fitness': 7 }, activeDays: 74, longestStreak: 12, meditationsCompleted: 31, lessonsCompleted: 38, questsCompleted: 1, topTeacher: 'Eric Edmeades', topQuests: ['Wildfit', '10X Fitness'] },
+  aisha: { daysTopPct: 14, teacherTopPct: 9, questLessons: { 'AI First Founder': 30, 'Speak and Inspire': 18, 'The Silva Ultramind System': 16 }, activeDays: 131, longestStreak: 23, meditationsCompleted: 58, lessonsCompleted: 64, questsCompleted: 1, topTeacher: 'Emily Fletcher', topQuests: ['AI First Founder', 'Speak and Inspire', 'The Silva Ultramind System'] },
 };
 
 // Made-up community totals for /demo (the real ones are counted from the warehouse exports at start-up).
 export const SAMPLE_COMMUNITY = { members: 132500, meditations: 2140000,
-  teacherListeners: { Vishen: 48213, 'Vishen Lakhiani': 48213, 'Laura Silva': 12880, 'Eric Edmeades': 9310 },
+  teacherListeners: { 'Vishen Lakhiani': 48213, 'Emily Fletcher': 21460, 'Eric Edmeades': 9310 },
   archetypes: { mind: 31240, builder: 26810, mystic: 24390, body: 19870, connection: 16020, authority: 14170 } };
 for (const k of Object.keys(SAMPLE_STATS)) SAMPLE_STATS[k].community = SAMPLE_COMMUNITY;

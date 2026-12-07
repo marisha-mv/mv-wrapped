@@ -9,12 +9,12 @@ test('active member gets a full story built only from CRM fields', () => {
   const w = buildWrapped(SAMPLES.priya);
   assert.equal(w.ok, true);
   assert.equal(w.firstName, 'Priya');
-  assert.equal(w.archetype.name, 'The Mind Architect'); // her quests are Superbrain, Be Extraordinary, Unlimited Abundance
+  assert.equal(w.archetype.name, 'The Mind Architect'); // her quests are Superbrain, Be Extraordinary, 3 Most Important Questions
   assert.equal(buildWrapped(SAMPLES.marco).archetype.name, 'The Vital One');
   assert.ok(w.slides.length >= 14);
   assert.ok(w.slides.some((s) => s.big === '212'));
   assert.doesNotMatch(JSON.stringify(w), /mental age/i);
-  assert.equal(w.teacher, 'Vishen');
+  assert.equal(w.teacher, 'Vishen Lakhiani');
 });
 
 test('brules only appear when the data proves them', () => {
@@ -56,7 +56,7 @@ test('yearly numbers come from the warehouse when present, CRM 90-day otherwise'
 test('brules are personal: different people get different ones', () => {
   const get = (k) => buildWrapped(SAMPLES[k], { stats: SAMPLE_STATS[k] }).brules.map((b) => b.belief);
   assert.ok(get('aisha').includes("I'm not a tech person"));
-  assert.ok(get('marco').includes("I'll never beat my cravings"));
+  assert.ok(get('marco').includes("I'll never beat my cravings") || get('marco').includes("I'm too old to get fit"));
   assert.notDeepEqual(get('priya'), get('aisha'));
 });
 

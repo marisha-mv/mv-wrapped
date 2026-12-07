@@ -195,3 +195,24 @@ T Barbara Marx Hubbard|8342ad48-ae08-41a0-88e1-20bbbdcc58b3-square-1792326592810
 T Charlie Morley|10a0d3f3-ae27-4413-9fff-085586e74ae4-square-1792326424788
 T Ariya Lorenz|87b29032-43ca-4f0b-8f48-1bd57ada6ba2-square-1792326828772
 T Dawson Church|4fd032b5-78c3-4dcd-9a4c-d933c3b3475e-square-1792132143131
+# More teachers from Intel's "Quest or meditation authors" list (7 Dec 2026)
+T Agapi Stassinopoulos|53b694e3-93f8-48cf-ac5d-39d8dd5e6a71-square-1792326291226
+T Ajit Nawalkha|4bbe3dd8-5a70-4e8b-b796-ced438c1629a-square-1792127792783
+T Brendan Kane|7647bc9e-c8c1-4a31-a29b-e93eb99e3ec4-square-1792326786817
+T Burt Goldman|93904a91-1590-4626-ad73-94d9de1b44e2-square-1791899372051
+T Christie Marie Sheldon|91642f87-b3fd-4e7b-aceb-4f0b493e4354-square-1792326300561
+T Deborah King|68403224-7d3e-4fa0-8e13-fd10b6f7d080-square-1792326312114
+T Dr. Steve G. Jones|591a827b-75f4-4169-a0c4-3ac9f8a0ce1a-square-1796499601063
+T Gabriel Loynaz|3297568d-616b-42e0-9cf5-a35b18d94667-square-1793473469236
+T Jade Shaw|5755307c-4e83-4efb-9da2-249eeb502d0b-square-1792129731133
+T Jon and Missy Butcher|70d2bd0e-c5f5-42c5-88cd-5b788b1723ed-square-1792326808428
+T Jon Butcher|95b03903-d9f1-4699-b9b3-83c8292c40cc-square-1791531248752.jpg
+T Juan Pablo Barahona|5a8241d1-0760-47f6-8021-eeaba5fd51d0-square-1792135037492
+T Monroe Institute|68a1673e-b14f-4760-a273-66d97523d516-square-1792333058604
+T Neelam Verma|e3a6d72d-7968-400d-ae91-5e4a72f28b0d-square-1792326530890
+T Qualia +|e7651c30-3e6c-445d-8e15-73fdafbe5c86-square-1793367931227
+T Regan Hillyer|cedc4f76-d0ab-4cc4-9660-433b7ab07e1f-square-1791906354304
+T Sonia Choquette|bb216ba3-d451-45e6-ad7e-6fa6dffde5ab-square-1792333079362
+T Sonia Ricotti|3b9bd396-ad78-474a-b1ff-dff58d0ee578-square-1792326407417
+T Verna Myers|rechfKaiQs18ayBx5.jpg
+T Yogetsu Akasaka|21d0804c-74b4-4057-8021-f0e8bac0602e-square-1793798233554
