@@ -60,21 +60,26 @@ export const LAWS = [
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const AREA_INFO = { Mind: 'Mind', Entrepreneur: 'Business & Career', Soul: 'Soul & Spirit', Longevity: 'Body & Longevity', Connection: 'Love & Connection', Authority: 'Voice & Authority', Lifebook: 'Life Vision' };
-// One coined word per law, in the spirit of Vishen's Unf*ckwithable and Blissipline, with a dictionary-style definition.
+// 2026: who they WERE. Coined words from the laws they lived, only the ones that land (approved 7 Dec).
 export const WORDS = {
-  1: ['Unscripted', 'adj.', 'Living by your own rules, not the script you were handed.'],
-  2: ['Brulebreaker', 'n.', 'Someone who stopped obeying rules they never chose.'],
-  3: ['Mindsmith', 'n.', 'One who forges their own state of mind, every day.'],
-  4: ['Beliefbender', 'n.', 'Someone who rewrote what they think is possible.'],
-  5: ['Unskippable', 'adj.', 'The one who shows up for themselves, no matter what.'],
-  6: ['Realitybender', 'n.', 'Someone who makes the impossible happen on purpose.'],
+  9: ['Unf*ckwithable', 'adj.', 'So at peace with yourself that nothing outside can shake you.'],
   7: ['Blissipline', 'n.', 'Discipline that feels like joy.'],
   8: ['Visionaire', 'n.', 'Someone who sees their future first, then builds it.'],
-  9: ['Unf*ckwithable', 'adj.', 'So at peace with yourself that nothing outside can shake you.'],
-  10: ['Questbound', 'adj.', 'Called by a purpose bigger than yourself, and answering.'],
+  6: ['Realitybender', 'n.', 'Someone who makes the impossible happen on purpose.'],
+  2: ['Brulebreaker', 'n.', 'Someone who stopped obeying rules they never chose.'],
   all: ['Extraordinaire', 'n.', 'Lived all ten laws in one year.'],
 };
+// 2027: who they're BECOMING. Tied to what they actually want: health, money, visibility, abundance, love, mind.
+export const GOAL_WORDS = {
+  body: ['Ageless', 'adj.', 'Getting stronger, sharper and more alive every year.'],
+  builder: ['Richual', 'n.', 'The daily habits that quietly build real wealth.'],
+  authority: ['Unhideable', 'adj.', 'Too visible and too valuable to ignore.'],
+  mystic: ['Abundaire', 'n.', 'Someone who lives from abundance, not lack.'],
+  connection: ['Heartstrong', 'adj.', 'Brave enough to love fully, and be loved back.'],
+  mind: ['Visionaire', 'n.', 'Someone who sees their future first, then builds it.'],
+};
 export const MOTTOS = Object.fromEntries(Object.entries(WORDS).filter(([k]) => k !== 'all').map(([k, v]) => [k, v[0]]));
+const WORD_ORDER = [9, 7, 8, 6, 2]; // rarest first
 const LAW_RARITY = [9, 7, 8, 6, 10, 4, 2, 3, 5, 1];
 // Next year's word comes from the law they haven't lived yet: personal, and pointed forward.
  // the rarest law someone lived says the most about them
@@ -308,17 +313,21 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
   S.push({ ch: 'Chapter 5 · Who you became', reveal: true, big: arch.name, cls: 'name', traits: arch.traits, power: arch.power,
     tribe: tribe ? `You're one of ${fmt(tribe)} ${arch.name.replace(/^The /, '')}s in the Mindvalley family.` : null });
 
-  const mottoLaw = LAW_RARITY.find((n) => lived.some((l) => l.n === n));
+  const mottoLaw = lived.length === 10 ? 'all' : WORD_ORDER.find((n) => lived.some((l) => l.n === n)) || 2;
   const [motto, mPos, mDef] = WORDS[mottoLaw];
   S.push({ ch: 'Chapter 5 · Who you became', k: `Your ${year} word`, big: motto, cls: 'name motto', motto: true,
-    def: [motto, mPos, mDef], sub: `From the law you lived hardest: ${LAWS.find((l) => l.n === mottoLaw).name}.` });
+    def: [motto, mPos, mDef], sub: mottoLaw === 'all' ? 'You lived every one of the 10 Laws this year.' : `From the law you lived hardest: ${LAWS.find((l) => l.n === mottoLaw).name}.` });
 
   // Act 4 · The share moment
   S.push({ ch: f.first ? `${f.first}'s ${year}` : `Your ${year}`, share: true, k: 'Your card is ready' });
 
   // Act 5 · Looking forward. A word for next year, from the law they haven't lived yet. About them, never a sale.
   const nextLaw = left[0];
-  const [word, wPos, wDef] = nextLaw ? WORDS[nextLaw.n] : WORDS.all;
+  // Their goal for 2027: their archetype's area, or their second area if that word is already their 2026 word.
+  const AREA_KEY = { 'Body & Longevity': 'body', 'Business & Career': 'builder', 'Voice & Authority': 'authority', 'Soul & Spirit': 'mystic', 'Love & Connection': 'connection', Mind: 'mind', 'Life Vision': 'mind' };
+  const goals = [arch.key, ...((A?.list || []).map((x) => AREA_KEY[x.area]).filter(Boolean))];
+  const goalKey = goals.find((g) => GOAL_WORDS[g] && GOAL_WORDS[g][0] !== motto) || (arch.key === 'mind' ? 'builder' : 'mind');
+  const [word, wPos, wDef] = GOAL_WORDS[goalKey];
   const motto27 = wDef;
   S.push({ ch: `Your ${year + 1}`, k: `Your word for ${year + 1}`, big: word, cls: 'huge word', word: true,
     def: [word, wPos, wDef], years: [[String(year), motto], [String(year + 1), word]], note: nextLaw ? NEXT_STEP[nextLaw.n] : 'Very few people live all ten laws in one year. Next year, go deeper into the ones that changed you most.' });

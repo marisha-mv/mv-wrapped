@@ -112,7 +112,7 @@ test('journey: months, milestones and an honest comeback', () => {
 test('2026 word comes from the rarest law they lived; the 2027 word from the law still ahead', () => {
   const p = buildWrapped(SAMPLES.priya, { stats: SAMPLE_STATS.priya });
   assert.equal(p.motto, 'Unf*ckwithable');
-  assert.equal(p.word2027, 'Visionaire'); // she hasn't lived Law 8 yet
+  assert.equal(p.word2027, 'Visionaire'); // Mind Architect: her goal is her mind
 });
 
 test('outcome language: a stranger understands what they worked on', async () => {
