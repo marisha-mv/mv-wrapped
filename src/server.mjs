@@ -87,8 +87,22 @@ async function handleWrapped(res, url) {
   }
 }
 
+// Before launch, the demo and the friend quiz are only reachable with the preview key (?k=...), remembered in a cookie.
+// Unset PREVIEW_KEY at launch so the quiz is open to everyone. Member links (/w) are always protected by their signature.
+const PREVIEW_KEY = process.env.PREVIEW_KEY || '';
+function previewOk(req, url, res) {
+  if (!PREVIEW_KEY) return true;
+  const cookie = /(?:^|;\s*)wr_preview=([^;]+)/.exec(req.headers.cookie || '')?.[1];
+  const k = url.searchParams.get('k');
+  if (k && k === PREVIEW_KEY) { res.setHeader('Set-Cookie', `wr_preview=${PREVIEW_KEY}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`); return true; }
+  return cookie === PREVIEW_KEY;
+}
+
 export const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  if ((url.pathname === '/demo' || url.pathname === '/' || url.pathname === '/quiz') && !previewOk(req, url, res)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('This preview needs its private link.');
+  }
   if (url.pathname === '/healthz') { res.writeHead(200); return res.end('ok'); }
   if (url.pathname === '/w') return handleWrapped(res, url);
   if (url.pathname === '/demo') {
