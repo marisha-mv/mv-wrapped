@@ -41,8 +41,7 @@ test('the laws board shows all 10, lights only proven ones, and the rest become 
   assert.equal(board.length, 10);
   assert.equal(board.filter((l) => l.lived).length, w.lawsLived);
   assert.ok(board.filter((l) => l.lived).every((l) => l.proof));
-  const next = w.slides.find((s) => /left to live/.test(s.k || ''));
-  if (w.lawsLived < 10) assert.equal((next.locked?.length || 0) + 1 + w.lawsLived, 10);
+  assert.ok(w.slides.some((s) => s.word)); // the 2027 word closes the story
   assert.equal(w.slides.some((s) => s.cta), false); // nothing in the story sells
 });
 
@@ -103,15 +102,17 @@ test('journey: months, milestones and an honest comeback', () => {
   const p = buildWrapped(SAMPLES.priya, { stats: SAMPLE_STATS.priya });
   const j = p.slides.find((s) => s.journey).journey;
   assert.equal(j.months.length, 12);
-  assert.ok(j.milestones.length >= 3 && j.milestones.length <= 6);
-  assert.ok(j.milestones.some((m) => m.kind === 'back'));
-  assert.ok(p.slides.some((s) => /July.*got busy.*October.*came back/.test(s.big || '')));
+  assert.ok(j.milestones.length >= 2 && j.milestones.length <= 4);
+  assert.ok(j.milestones.some((m) => m.kind === 'back' && /didn't give up/.test(m.text)));
+  assert.ok(p.slides.some((s) => /July.*got busy.*didn't give up/.test(s.big || '')));
   const m = buildWrapped(SAMPLES.marco, { stats: SAMPLE_STATS.marco });
   assert.equal(m.slides.some((s) => /came back/.test(s.big || '')), false); // no dip, no fake comeback
 });
 
-test('motto comes from the rarest law they lived', () => {
-  assert.equal(buildWrapped(SAMPLES.priya, { stats: SAMPLE_STATS.priya }).motto, 'Unf*ckwithable.');
+test('motto comes from the rarest law they lived; the 2027 word from the law still ahead', () => {
+  const p = buildWrapped(SAMPLES.priya, { stats: SAMPLE_STATS.priya });
+  assert.equal(p.motto, 'Unf*ckwithable.');
+  assert.equal(p.word2027, 'Vision'); // she hasn't lived Law 8 yet
 });
 
 test('outcome language: a stranger understands what they worked on', async () => {
@@ -119,7 +120,7 @@ test('outcome language: a stranger understands what they worked on', async () =>
   const outcomes = JSON.parse(fs.readFileSync(new URL('../outcomes.json', import.meta.url), 'utf8'));
   const p = buildWrapped(SAMPLES.priya, { stats: SAMPLE_STATS.priya, outcomes });
   const j = p.slides.find((s) => s.journey).journey;
-  assert.ok(j.milestones.some((m) => /training your memory/.test(m.text)));
+  assert.ok(j.milestones.some((m) => /memory/.test(m.text)));
   assert.equal(j.milestones.some((m) => /started Superbrain/.test(m.text)), false);
   assert.ok(p.slides.some((s) => s.k === 'Your rarest move' && /6%/.test(s.big)));
   assert.deepEqual(p.share.skills, ['memory', 'mindset', 'purpose']);

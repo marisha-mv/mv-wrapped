@@ -81,6 +81,10 @@ body{display:grid;place-items:center;background:radial-gradient(circle at 30% 20
 .slide.on .area .tr i{width:var(--w)}
 .slide.dark .area .tr{background:rgba(23,12,43,.15)}.slide.dark .area .tr i{background:var(--ink)}
 /* Motto */
+.big.huge.word{font-size:clamp(84px,27vw,150px)}
+.years{display:grid;gap:8px}.years div{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:baseline;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.16)}
+.years div:last-child{background:#fff;color:var(--ink)}.years b{font:800 15px 'Space Mono',monospace}.years span{font:800 18px/1.25 Inter,sans-serif}
+.slide.dark .years div{background:rgba(23,12,43,.1)}.slide.dark .years div:last-child{background:var(--ink);color:#fff}
 .big.motto{font-size:clamp(40px,12vw,68px);line-height:.95}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .tile{display:grid;gap:7px;position:relative;color:var(--fg)}
@@ -147,7 +151,7 @@ body{display:grid;place-items:center;background:radial-gradient(circle at 30% 20
 .btn.ghost{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
 .slide.dark .btn.ghost{background:rgba(23,12,43,.12);color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.note{font-size:13px;font-weight:600;margin:0;color:var(--soft)}
+.note{font-size:14px;font-weight:600;line-height:1.45;margin:0;color:var(--soft);display:block;max-width:34ch}
 .preview{align-self:center;display:flex;justify-content:center}
 .preview img{height:min(48vh,420px);aspect-ratio:9/16;border-radius:18px;box-shadow:0 26px 54px -18px rgba(0,0,0,.6);background:#fff;transform:rotate(-2deg)}
 .outro .big{font-size:clamp(46px,14vw,72px)}
@@ -273,6 +277,9 @@ function slideHTML(s,i){
     ${s.areas?`<div class="areas">${s.areas.map(a=>`<div ${r('area')}><div class="lab"><span>${h(a.area)}</span><span>${a.pct}%</span></div><div class="tr"><i style="--w:${a.pct}%"></i></div></div>`).join('')}</div>`:''}
     ${s.sub&&!s.tiles?`<p ${r()}><span class="sub" ${s.afterGuess?'data-aftersub="1"':''}>${h(s.sub)}</span></p>`:''}
     ${s.badge?`<div ${r('badge')}>${h(s.badge)}</div>`:''}
+    ${s.years?`<div ${r('years')}>${s.years.map(([y,m])=>`<div><b>${h(y)}</b><span>${h(m)}</span></div>`).join('')}</div>`:''}
+    ${s.note?`<p ${r()}><span class="note">${h(s.note)}</span></p>`:''}
+    ${s.word?`<div ${r('row')}><button class="btn" data-motto="1" type="button">Share my ${W.year+1} word</button></div>`:''}
     ${s.tribe?`<div ${r('tribe')}><span class="dots"><span></span><span></span><span></span></span>${h(s.tribe)}</div>`:''}
     ${s.tiles?.length?`${s.sub?`<p ${r()}><span class="note">${h(s.sub)}</span></p>`:''}<div class="tiles">${s.tiles.map((t,j)=>`<div ${r('tile')}>${s.done?'<span class="done">✓</span>':`<span class="rank">${j+1}</span>`}${coverHTML(t)}<span>${h(s.tileLabels?.[j]||t)}</span>${s.tileLabels&&s.tileLabels[j]!==t?`<em>${h(t)}</em>`:''}</div>`).join('')}</div>`:''}
     ${s.strike?`<ul class="strike">${s.strike.map((x,j)=>`<li ${r('card')}><s style="--i:${j}">${h(x.belief)}</s><span>${h(x.proof)}</span></li>`).join('')}</ul>`:''}
@@ -315,12 +322,16 @@ function render(){
   const reduce=still||matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur=0,t0=0,hold=false,downAt=0,timers=[],started=false,guess=null,revealed={},stopField=null;
   slides.forEach(sl=>sl.querySelectorAll('[data-aftersub]').forEach(e=>e.dataset.orig=e.textContent));
-  const dur=i=>S[i].journey?500+12*380+3500:S[i].areas?6500:S[i].motto?6000:S[i].board?1600+S[i].board.filter(l=>l.lived).length*650+1800:S[i].reveal?7500:S[i].strike?8500:S[i].tiles?6500:S[i].tease?3400:S[i].together?6500:5600;
+  // Time to read: every slide stays up long enough for its words (about 3 words a second), plus time to feel it.
+  const words=i=>{const s=S[i];return [s.k,s.big,s.sub,s.badge,s.tribe,s.power,s.note,...(s.strike||[]).flatMap(x=>[x.belief,x.proof]),...(s.journey?.milestones||[]).map(x=>x.text),...(s.years||[]).flat()].filter(Boolean).join(' ').split(/\s+/).length};
+  const dur=i=>{const s=S[i],base=Math.max(6500,3500+words(i)*360);
+    if(s.journey)return 1000+12*550+s.journey.milestones.length*900+5000;if(s.board)return 1600+s.board.filter(l=>l.lived).length*650+5500;
+    if(s.reveal||s.strike)return base+2500;if(s.tease)return 4200;return base};
   const waits=i=>S[i].share||S[i].outro||S[i].motto&&false||(S[i].guess&&guess==null)||(S[i].hold&&!revealed[i]);
   const count=el=>{const n=+el.dataset.count,suf=el.dataset.suffix||'',fin=n.toLocaleString('en-US')+suf;if(reduce){el.textContent=fin;return}const st=performance.now()+250;let k=0;
     (function f(t){const p=Math.max(0,Math.min(1,(t-st)/1300)),v=Math.round(n*(1-Math.pow(1-p,4)));el.textContent=v.toLocaleString('en-US')+suf;if(p<1&&(k++%3===0))sfxTick();if(p<1)requestAnimationFrame(f)})(performance.now())};
   const playJourney=sl=>{const cols=[...sl.querySelectorAll('.jcol')],items=[...sl.querySelectorAll('.jlist li')];cols.forEach(c=>{c.classList.remove('lit');c.querySelector('.jbar').style.height='4%'});items.forEach(li=>li.classList.remove('on'));
-    cols.forEach((c,i)=>{const go=()=>{c.classList.add('lit');c.querySelector('.jbar').style.height=c.dataset.h+'%';sfxTick();items.filter(li=>+li.dataset.m===i).forEach(li=>{li.classList.add('on');buzz(12)});if(c.classList.contains('peak'))buzz(25)};reduce?go():timers.push(setTimeout(go,500+i*380))})};
+    cols.forEach((c,i)=>{const go=()=>{c.classList.add('lit');c.querySelector('.jbar').style.height=c.dataset.h+'%';sfxTick();items.filter(li=>+li.dataset.m===i).forEach(li=>{li.classList.add('on');buzz(12)});if(c.classList.contains('peak'))buzz(25)};reduce?go():timers.push(setTimeout(go,900+i*550))})};
   const lightBoard=sl=>{const laws=[...sl.querySelectorAll('.law')],ctr=sl.querySelector('.counter');laws.forEach(l=>l.classList.remove('lit'));let lit=0;const set=()=>ctr.innerHTML=`${lit}<small>/10</small>`;set();
     laws.filter(l=>l.dataset.lived==='1').forEach((l,j)=>{const go=()=>{l.classList.add('lit');lit++;set();sfxTick();buzz(15)};reduce?go():timers.push(setTimeout(go,900+j*650))})};
   const revealHold=(sl,i)=>{if(revealed[i])return;revealed[i]=true;sl.querySelector('.holdbtn').classList.add('hidden');const w=sl.querySelector('.reveal-wrap');w.classList.remove('hidden');

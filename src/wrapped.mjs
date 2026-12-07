@@ -63,7 +63,11 @@ const AREA_INFO = { Mind: 'Mind', Entrepreneur: 'Business & Career', Soul: 'Soul
 // One motto per law, phrased the way people would actually post it.
 export const MOTTOS = { 1: 'I write my own rules.', 2: 'Not my brule.', 3: 'Peace is a practice.', 4: 'I upgraded my reality.', 5: 'Small steps. Every day.',
   6: 'I bend reality.', 7: 'Joy first. Goals second.', 8: 'I see it. I build it.', 9: 'Unf*ckwithable.', 10: "I'm on a quest." };
-const LAW_RARITY = [9, 7, 8, 6, 10, 4, 2, 3, 5, 1]; // the rarest law someone lived says the most about them
+const LAW_RARITY = [9, 7, 8, 6, 10, 4, 2, 3, 5, 1];
+// The word and motto for next year come from the law they haven't lived yet: personal, and pointed forward.
+export const WORD_2027 = { 1: ['Free', 'Break the pattern.'], 2: ['Rebel', 'Question everything.'], 3: ['Stillness', 'Peace first. Then everything else.'],
+  4: ['Rewire', 'Rewrite what I believe is possible.'], 5: ['Rhythm', 'Small steps. Every single day.'], 6: ['Bold', 'Bend reality.'],
+  7: ['Joy', 'Joy first. Goals second.'], 8: ['Vision', 'Dream it. Build it.'], 9: ['Unshakeable', 'Unf*ckwithable.'], 10: ['Purpose', 'Find the quest that is mine.'] }; // the rarest law someone lived says the most about them
 
 // Their year as a story: start, quests begun and finished, the quiet month and the comeback, the peak.
 const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -79,21 +83,22 @@ export function journey(f, year, outcomes) {
   const tl = f.questTimeline || {};
   const startsIn = (i) => Object.entries(tl).filter(([, t]) => t.start === i).map(([q]) => q);
   const s0 = startsIn(first);
-  const started = (q) => { const o = outcomeOf(q, outcomes); return o ? `You started ${o.ing}` : `You started ${q}`; };
+  const POSS = new Set(['memory', 'intuition', 'focus', 'confidence', 'mindset', 'purpose', 'sleep', 'charisma', 'self-worth', 'self-belief', 'happiness', 'money mindset', 'gut health', 'immunity', 'presence', 'drive', 'leadership', 'personal brand', 'life vision', 'body language', 'stage presence']);
+  const took = (q) => { const o = outcomeOf(q, outcomes); if (!o) return `You started ${q}`; return `You started working on ${POSS.has(o.skill) ? 'your ' : ''}${o.skill}`; };
   const finished = (q) => { const o = outcomeOf(q, outcomes); return o ? `You ${o.past}` : `You finished ${q}`; };
-  at(first, s0.length ? started(s0[0]) : 'You began', 'start', 10, s0[0]);
+  at(first, s0.length ? took(s0[0]) : 'Your year of growth began', 'start', 10, s0[0]);
   for (const [q, t] of Object.entries(tl)) {
+    if (s0[0] === q) continue; // one moment per quest: its start already opens the year
     if (t.finish != null) at(t.finish, finished(q), 'finish', 8, q);
-    else if (t.start != null && t.start !== first) at(t.start, started(q), 'start', 4, q);
+    else if (t.start != null && t.start !== first) at(t.start, took(q), 'start', 4, q);
   }
-  // A quiet month after a strong start, then a month back at or above average: the comeback.
+  // A quiet month after a strong start, then a month back at or above average: they didn't give up.
   let dip = -1, back = -1;
   for (let i = first + 1; i < 11; i++) if (m[i] <= Math.max(1, avg * 0.35) && m.slice(first, i).some((d) => d >= avg)) { dip = i; break; }
   if (dip > 0) back = m.findIndex((d, i) => i > dip && d >= avg);
-  if (dip > 0 && back > 0) { at(dip, 'Life got busy', 'dip', 7); at(back, 'You came back', 'back', 9); } else { dip = -1; back = -1; }
-  at(peak, `Your strongest month: ${m[peak]} days`, 'peak', 9);
+  if (dip > 0 && back > 0) at(back, `${MONTHS[dip]} got busy. You didn't give up.`, 'back', 9); else { dip = -1; back = -1; }
   const byMonth = new Map();
-  for (const x of ms.sort((a, b) => b.w - a.w)) if (!byMonth.has(x.m) && byMonth.size < 6) byMonth.set(x.m, x);
+  for (const x of ms.sort((a, b) => b.w - a.w)) if (!byMonth.has(x.m) && byMonth.size < 4) byMonth.set(x.m, x);
   return { months: m, milestones: [...byMonth.values()].sort((a, b) => a.m - b.m), peak, dip, back };
 }
 
@@ -241,8 +246,8 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
   if (J) {
     S.push({ ch: 'Your year', big: `Let's go back to _${MONTHS[J.milestones[0].m]}._`, cls: 'name', sub: 'Your year, month by month.' });
     S.push({ ch: 'Your year', k: `Your ${year}, month by month`, journey: J });
-    if (J.back > 0) S.push({ ch: 'Your year', big: `_${MONTHS[J.dip]}_ got busy. In _${MONTHS[J.back]}_, you came back.`, cls: 'name',
-      sub: "That's the whole game. Not never falling off. Always coming back." });
+    if (J.back > 0) S.push({ ch: 'Your year', big: `_${MONTHS[J.dip]}_ got busy. You didn't give up on _yourself._`, cls: 'name',
+      sub: `No matter how full life got, you never stopped putting your growth first. By ${MONTHS[J.back]}, you were back.` });
   }
 
   // Their rarest move: the outcome the fewest members worked on.
@@ -301,12 +306,11 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
   // Act 4 · The share moment
   S.push({ ch: f.first ? `${f.first}'s ${year}` : `Your ${year}`, share: true, k: 'Your card is ready' });
 
-  // Act 5 · Looking forward. About them, never a sale: one law to live next, no product, no button.
-  if (left.length) {
-    const nextLaw = left[0];
-    S.push({ ch: `Your ${year + 1}`, k: `${plural(left.length, 'law')} left to live`, big: `Next: _${nextLaw.name}._`, cls: 'name',
-      sub: NEXT_STEP[nextLaw.n], locked: left.length > 1 ? left.slice(1).map((l) => ({ n: l.n, name: l.name })) : null });
-  } else S.push({ ch: `Your ${year + 1}`, k: 'All 10 laws', big: 'Rare _air._', cls: 'name', sub: 'Very few people live all ten in one year. Next year, go deeper into the ones that changed you most.' });
+  // Act 5 · Looking forward. A word for next year, from the law they haven't lived yet. About them, never a sale.
+  const nextLaw = left[0];
+  const [word, motto27] = nextLaw ? WORD_2027[nextLaw.n] : ['Mastery', 'Go deeper.'];
+  S.push({ ch: `Your ${year + 1}`, k: `Your word for ${year + 1}`, big: `${word}.`, cls: 'huge word', word: true,
+    years: [[String(year), motto], [String(year + 1), motto27]], note: nextLaw ? NEXT_STEP[nextLaw.n] : 'Very few people live all ten laws in one year. Next year, go deeper into the ones that changed you most.' });
   S.push({ ch: `See you in ${year + 1}`, big: 'Stay _extraordinary._', sub: 'With love, Mindvalley', cls: 'name', outro: true, shareAgain: true });
 
   return {
@@ -314,7 +318,7 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
     archetype: { key: arch.key, name: arch.name, a1: arch.a1, a2: arch.a2, body: arch.body, traits: arch.traits },
     props: { crown: f.programs >= 3, flame: (f.streak || 0) >= 14 || f.days >= (f.yearly ? 120 : 30), lotus: f.meditations >= 50, spark: f.started.length >= 2 },
     lawsLived: lived.length, brules: br, teacher: f.teacher, slides: S, palette: arch.key,
-    motto,
+    motto, word2027: word, motto2027: motto27,
     share: { lived: lived.length, archetype: arch.name, traits: arch.traits, brule: br[0]?.belief || null, motto, skills: skills.slice(0, 3),
       status: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher}'s listeners` : f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of members` : null },
   };
