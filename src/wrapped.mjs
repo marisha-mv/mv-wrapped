@@ -1,0 +1,241 @@
+// Turns one customer into a Wrapped story built on Vishen's 10 Laws of the Extraordinary Mind.
+// Inputs: the CRM's customer-context answer (who they are, what they own, top teachers and quests) and,
+// when available, full-year stats from the warehouse (days, streak, meditations, lessons: see sql/).
+// Pure function. A number, brule or law only appears when the data proves it. No money, no em dashes,
+// nothing that can read as an insult.
+
+const ARCHETYPES = {
+  builder:    { name: 'The Quiet Builder',  pathway: 'Exponential Entrepreneur', a1: '#FFD3A8', a2: '#B07CFF', body: ['#FFE2C2', '#B07CFF'],
+                traits: ['Consistent', 'Patient', 'Unstoppable'], power: 'Turning small daily reps into big results.' },
+  mind:       { name: 'The Mind Architect', pathway: 'Extraordinary Mind',       a1: '#9FE3FF', a2: '#B07CFF', body: ['#CFF1FF', '#8F7CFF'],
+                traits: ['Curious', 'Strategic', 'Self-aware'], power: 'Redesigning how you think, then living in the new design.' },
+  mystic:     { name: 'The Mystic',         pathway: 'Modern Mystic',            a1: '#C9A7FF', a2: '#FF9BC8', body: ['#E6D6FF', '#B07CFF'],
+                traits: ['Intuitive', 'Open', 'Grounded'], power: 'Hearing what everyone else misses.' },
+  connection: { name: 'The Heart Opener',   pathway: 'Art of Connection',        a1: '#FFB4D6', a2: '#FFD3A8', body: ['#FFD6E8', '#FF8FBF'],
+                traits: ['Warm', 'Brave', 'Present'], power: 'Making the people around you feel seen.' },
+  body:       { name: 'The Vital One',      pathway: 'Ageless Body',             a1: '#B8F2D0', a2: '#9FE3FF', body: ['#D8FBE6', '#5FD3A8'],
+                traits: ['Disciplined', 'Energised', 'Strong'], power: 'Treating your body like your first home.' },
+  authority:  { name: 'The Voice',          pathway: 'Authority',                a1: '#FFE58F', a2: '#FF9BC8', body: ['#FFF0B8', '#FFB45F'],
+                traits: ['Bold', 'Clear', 'Magnetic'], power: 'Turning what you know into a voice people follow.' },
+};
+
+const KEYWORDS = [
+  ['builder', /entrepreneur|business|wealth|money|leader|abundance|exponential|\bai\b|artificial/i],
+  ['mystic', /mystic|energy|intuition|spirit|soul|heal|chakra|psychic|silva|manifest/i],
+  ['connection', /connection|love|relationship|parent|sex|tantra|evolved/i],
+  ['body', /ageless|body|fitness|wildfit|nutrition|longevity|yoga|sleep|biohack/i],
+  ['authority', /authority|speak|author|write|influence|brand|story/i],
+  ['mind', /extraordinary|mind|superbrain|brain|memory|learn|limitless|code|lifebook|focus/i],
+];
+
+// Brules tied to what someone actually studied, so two people rarely get the same three.
+// Each fires only when that program is among what they did this year (current quest, top quests, a 2026 start).
+const PROGRAM_BRULES = [
+  [/\bai\b|artificial intelligence|chatgpt|automation|no.?code/i, "I'm not a tech person"],
+  [/superbrain|memory|limitless|speed ?read/i, 'I have a terrible memory'],
+  [/wildfit|nutrition|sugar|eating/i, "I'll never beat my cravings"],
+  [/silva|intuition|psychic|mystic|energy|heal/i, "I'm just not intuitive"],
+  [/lifebook|vision|goal/i, "I don't know what I want"],
+  [/speak|authority|author|influence|brand|story/i, "I'm not a public speaker"],
+  [/entrepreneur|business|leader/i, "I'm not a business person"],
+  [/abundance|wealth|money|finance/i, "Money doesn't come easily to me"],
+  [/love|relationship|connection|tantra|dating/i, "I'm too set in my ways to change how I love"],
+  [/parent|family/i, "I'll parent the way I was parented"],
+  [/ageless|fitness|body|yoga|10x|longevity/i, "I'm too old to get fit"],
+  [/meditat|6 ?phase|calm|sleep|omvana/i, 'My mind is too busy to meditate'],
+];
+
+export const LAWS = [
+  { n: 1,  name: 'Transcend the Culturescape',          short: 'Transcend the Culturescape',  unlock: 'The Code of the Extraordinary Mind' },
+  { n: 2,  name: 'Question the Brules',                 short: 'Question the Brules',         unlock: 'The Code of the Extraordinary Mind' },
+  { n: 3,  name: 'Practice Consciousness Engineering',  short: 'Consciousness Engineering',   unlock: 'The 6 Phase Meditation' },
+  { n: 4,  name: 'Rewrite Your Models of Reality',      short: 'Rewrite Your Models',         unlock: 'Be Extraordinary' },
+  { n: 5,  name: 'Upgrade Your Systems for Living',     short: 'Upgrade Your Systems',        unlock: 'Superbrain' },
+  { n: 6,  name: 'Bend Reality',                        short: 'Bend Reality',                unlock: null },
+  { n: 7,  name: 'Live in Blissipline',                 short: 'Live in Blissipline',         unlock: 'Mindvalley Meditations' },
+  { n: 8,  name: 'Create a Vision for Your Future',     short: 'Create a Vision',             unlock: 'Lifebook Online' },
+  { n: 9,  name: 'Be Unf*ckwithable',                   short: 'Be Unf*ckwithable',           unlock: 'Be Extraordinary' },
+  { n: 10, name: 'Embrace Your Quest',                  short: 'Embrace Your Quest',          unlock: null },
+];
+
+const nameOf = (x) => (typeof x === 'string' ? x : x && (x.name || x.title || x.slug)) || null;
+const names = (arr, n = 3) => (Array.isArray(arr) ? arr.map(nameOf).filter(Boolean).slice(0, n) : []);
+const yearOf = (d) => (d ? new Date(d).getUTCFullYear() : null);
+const fmt = (n) => Number(n).toLocaleString('en-US');
+const plural = (n, one, many = one + 's') => `${fmt(n)} ${n === 1 ? one : many}`;
+
+// One normalised view of the person, preferring full-year warehouse stats over the CRM's 90-day counts.
+export function facts(ctx, stats, year) {
+  ctx = ctx || {}; // warehouse-only mode: no CRM record, everything comes from the yearly exports
+  const u = ctx.usage || {};
+  const purchases = Array.isArray(ctx.purchases) ? ctx.purchases : [];
+  const started = purchases.filter((p) => yearOf(p.at) === year && !p.refunded && !p.forSomeoneElse && !/renew/i.test(p.kind || '')).map((p) => p.product).filter(Boolean);
+  const s = stats || {};
+  return {
+    first: ctx.firstName || null,
+    yearly: s.activeDays != null,
+    days: s.activeDays ?? u.activeDays90d ?? 0,
+    streak: s.longestStreak ?? null,
+    meditations: s.meditationsCompleted ?? u.meditationCompletions ?? 0,
+    lessons: s.lessonsCompleted ?? null,
+    questsDone: s.questsCompleted ?? 0,
+    questLessons: s.questLessons || {},
+    daysTopPct: s.daysTopPct ?? null,
+    community: s.community || null,
+    teacherTopPct: s.teacherTopPct ?? null,
+    teacher: s.topTeacher || names(u.topMeditationTeachers, 1)[0] || names(u.topQuestTeachers, 1)[0] || null,
+    topMeditations: names(u.topMeditations),
+    quests: s.topQuests?.length ? s.topQuests.slice(0, 3) : names(u.topQuests),
+    current: u.currentQuest?.name ? { name: u.currentQuest.name, lessons: u.currentQuest.lessonsDone || 0 } : null,
+    crm: Array.isArray(ctx.programs),
+    programs: Array.isArray(ctx.programs) ? ctx.programs.length : (s.questsTouched || 0),
+    pathways: names(ctx.pathways, 6),
+    started,
+    since: yearOf(ctx.membership?.since),
+    ownedText: JSON.stringify([ctx.programs, ctx.purchases, u.topQuests, s.topQuests, s.allQuests]).toLowerCase().replace(/[^a-z0-9]/g, ''),
+  };
+}
+
+export function pickArchetype(f) {
+  const signals = [...f.pathways, ...f.quests, ...f.started];
+  const score = Object.fromEntries(KEYWORDS.map(([k]) => [k, 0]));
+  signals.forEach((s, i) => {
+    const weight = i < f.pathways.length ? 3 : i < f.pathways.length + f.quests.length ? 2 : 1;
+    for (const [k, re] of KEYWORDS) if (re.test(s)) { score[k] += weight; break; }
+  });
+  const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
+  const key = best && best[1] > 0 ? best[0] : 'mind';
+  return { key, ...ARCHETYPES[key] };
+}
+
+export function brules(f, year) {
+  const out = [];
+  const seen = new Set();
+  const add = (belief, proof, weight) => { if (!seen.has(belief)) { seen.add(belief); out.push({ belief, proof, weight }); } };
+  const evidence = [
+    ...(f.current ? [{ name: f.current.name, proof: f.current.lessons >= 3 ? `${f.current.lessons} lessons into ${f.current.name}` : `You started ${f.current.name}`, w: 3 }] : []),
+    ...f.quests.map((q, i) => ({ name: q, proof: f.questLessons[q] ? `${f.questLessons[q]} lessons of ${q}` : `${q}, ${i === 0 ? 'your number one quest' : 'one of your top quests'}`, w: 2.5 - i * 0.3 })),
+    ...f.started.map((p) => ({ name: p, proof: `You started ${p} in ${year}`, w: 2 })),
+  ];
+  for (const e of evidence) {
+    const hit = PROGRAM_BRULES.find(([re]) => re.test(e.name));
+    if (hit) add(hit[1], e.proof, e.w);
+  }
+  if (f.meditations >= 30) add('My mind is too busy to meditate', `${fmt(f.meditations)} meditations finished`, 1.5 + f.meditations / 400);
+  if (f.days >= (f.yearly ? 100 : 30)) add("I don't have time", f.yearly ? `${f.days} days of practice in ${year}` : `${f.days} of the last 90 days`, 1.4 + f.days / 365);
+  if (f.questsDone >= 1) add('I never finish anything', `${plural(f.questsDone, 'quest')} finished`, 1.6);
+  else if (f.current?.lessons >= 10) add('I never finish anything', `${f.current.lessons} lessons and counting`, 1.2);
+  if (f.started.length >= 2) add("I'm too old to learn new things", `${f.started.length} new programs in ${year}`, 1.1);
+  if (f.pathways.length >= 2) add("That's not for me", `You explored ${f.pathways.length} pathways`, 1);
+  return out.sort((a, b) => b.weight - a.weight).slice(0, 3).map(({ belief, proof }) => ({ belief, proof }));
+}
+
+export function lawsLived(f, br, year) {
+  const yearsIn = f.since ? year - f.since : 0;
+  const D = f.days, C = f.meditations;
+  const daily = f.yearly ? { systems: 60, bliss: 180, unf: 120 } : { systems: 30, bliss: 60, unf: 45 };
+  // Calibrated so an active member lands around 5 to 7 and only the most committed reach 9 or 10.
+  // Re-check against the real export before launch (median should be near 6).
+  const proof = {
+    1: f.programs >= 2 && (f.crm ? `${plural(f.programs, 'program')} in your library` : `${plural(f.programs, 'quest')} this year`),
+    2: br.length >= 2 && `${plural(br.length, 'brule')} broken`,
+    3: C >= 30 && 'A daily practice for your mind',
+    4: (f.lessons >= 40 && `${fmt(f.lessons)} lessons completed`) || (f.current?.lessons >= 10 && `${f.current.lessons} lessons into ${f.current.name}`),
+    5: D >= daily.systems && 'Practice became a habit',
+    6: (f.started.length >= 1 && `Started ${f.started[0]}`) || (f.questsDone >= 1 && 'You finished what you started'),
+    7: (f.streak >= 30 && `A ${f.streak}-day streak`) || (D >= daily.bliss && 'Discipline, with joy') || (C >= 200 && 'Discipline, with joy'),
+    8: f.ownedText.includes('lifebook') && 'You designed your life in Lifebook',
+    9: (yearsIn >= 3 && `${yearsIn} years in. Still here.`) || (D >= daily.unf && C >= 80 && 'You kept going when stopping was easier'),
+    10: (f.questsDone >= 2 && `${f.questsDone} quests finished`) || (f.programs >= 4 && !f.crm && `${f.programs} quests explored`) || (f.pathways.length >= 2 && `${f.pathways.length} pathways explored`),
+  };
+  return LAWS.map((l) => ({ ...l, lived: Boolean(proof[l.n]), proof: proof[l.n] || null }));
+}
+
+// A small, free first step for the next law. Practice, not product.
+const NEXT_STEP = {
+  1: 'Notice one rule you follow only because everyone else does. Then decide if it is yours.',
+  2: 'Write down one thing you believe about yourself that you never chose. Question it once a week.',
+  3: 'Give yourself five quiet minutes every morning. Nothing to fix, just you.',
+  4: 'Pick one belief that holds you back and look for one piece of proof that it is wrong.',
+  5: 'Choose one small habit and do it daily for 30 days. Systems beat motivation.',
+  6: 'Set one goal that excites you a little too much, and take the first step this week.',
+  7: 'Before bed, name three things you are grateful for. Happiness first, then the goals.',
+  8: 'Write what your ideal life looks like three years from now, in the present tense.',
+  9: 'Let one person\'s opinion of you matter a little less this year.',
+  10: 'Ask yourself what you would do if you knew you could not fail. Then start small.',
+};
+
+export function buildWrapped(ctx, { year = 2026, stats = null } = {}) {
+  if (ctx && !ctx.found && !stats) return { ok: false, reason: 'not_found' };
+  if (!ctx?.usage && !stats) return { ok: false, reason: 'not_enough_activity', firstName: ctx?.firstName || null };
+  const f = facts(ctx, stats, year);
+  if (f.days < 5 && f.meditations < 10 && !f.quests.length) return { ok: false, reason: 'not_enough_activity', firstName: f.first };
+
+  const br = brules(f, year);
+  const laws = lawsLived(f, br, year);
+  const lived = laws.filter((l) => l.lived);
+  if (lived.length < 3) return { ok: false, reason: 'not_enough_activity', firstName: f.first };
+  const arch = pickArchetype(f);
+  const left = laws.filter((l) => !l.lived);
+  const S = [];
+
+  // Act 1 · Warmth
+  S.push({ ch: `Your ${year}`, big: f.first ? `${f.first}, ${year} tried to keep you _busy._` : `${year} tried to keep you _busy._`, sub: 'Work. Family. The news. A thousand notifications.', cls: 'name', stack: f.quests.length ? f.quests : f.topMeditations });
+  S.push({ ch: `Your ${year}`, big: 'You still made time for _you._', sub: "Here's what you did with it.", cls: 'name' });
+
+  // Act 2 · Proof that builds
+  if (f.days && f.yearly && f.days >= 20) {
+    // A guessing game before the reveal. Most people guess low, which makes the real number feel like a win.
+    const lo = Math.max(5, Math.round(f.days * 0.55)), hi = Math.min(365, Math.round(f.days * 1.4));
+    const opts = [lo, f.days, hi].filter((v, i, a) => a.indexOf(v) === i);
+    const order = (f.days % 3 === 0) ? [1, 0, 2] : (f.days % 3 === 1) ? [0, 2, 1] : [2, 1, 0];
+    S.push({ ch: 'Chapter 1 · Showing up', k: 'Quick question', guess: { options: order.map((i) => opts[i]).filter((v) => v != null), answer: f.days },
+      big: `How many days do you think you showed up in ${year}?`, cls: 'name' });
+  }
+  if (f.days) S.push({ ch: 'Chapter 1 · Showing up', afterGuess: f.yearly && f.days >= 20, k: f.yearly ? `Days you showed up in ${year}` : 'Days you practised, last 90', big: fmt(f.days), count: f.days, cls: 'huge',
+    sub: f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of Mindvalley members.` : f.streak >= 7 ? `Longest streak: ${f.streak} days in a row.` : 'Every one a choice you made for yourself.',
+    badge: f.daysTopPct && f.daysTopPct <= 25 && f.streak >= 7 ? `Longest streak: ${f.streak} days` : null });
+  if (f.meditations) S.push({ ch: 'Chapter 1 · Showing up', k: 'Meditations you finished', big: fmt(f.meditations), count: f.meditations, cls: 'huge',
+    sub: 'Finished, not just started. Minutes where the world had to wait.' });
+  if (f.community?.meditations && f.meditations) S.push({ ch: 'Chapter 1 · Showing up', k: `Together, Mindvalley members finished`, big: fmt(f.community.meditations), count: f.community.meditations, cls: 'huge frac', together: true,
+    sub: `meditations in ${year}. ${fmt(f.meditations)} of them were yours.` });
+  if (f.teacher) S.push({ ch: 'Chapter 2 · Your guides', k: 'The voice in your ear this year', big: f.teacher, cls: 'name',
+    badge: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher.split(' ')[0]}'s listeners` : null,
+    ring: f.teacherTopPct && f.teacherTopPct <= 20 ? `TOP ${f.teacherTopPct}% OF ${f.teacher.toUpperCase()}'S LISTENERS` : `${f.teacher.toUpperCase()} · ${year}`,
+    tribe: f.community?.teacherListeners?.[f.teacher] ? `You and ${fmt(f.community.teacherListeners[f.teacher] - 1)} others learned with ${f.teacher.split(' ')[0]} this year.` : null,
+    portrait: f.teacher, tiles: f.topMeditations, sub: f.topMeditations.length ? 'Your most played:' : '' });
+  if (f.quests.length) S.push({ ch: 'Chapter 2 · Your guides', k: 'The quests you took on', big: `${f.quests.length === 1 ? 'One quest.' : `${f.quests.length} quests.`} _Real_ change.`, cls: 'name',
+    tiles: f.quests, done: true, sub: f.lessons ? `${fmt(f.lessons)} lessons this year.` : '' });
+  if (br.length) S.push({ ch: 'Chapter 3 · The old you', k: 'Brules you broke', big: 'Remember when you said…', cls: 'name', strike: br,
+    sub: 'Rules you were handed and never chose. You proved them wrong.' });
+
+  // Act 3 · The reveal
+  S.push({ ch: 'Chapter 4 · The 10 Laws', big: 'Vishen wrote _10 Laws_ for an _extraordinary_ mind.', sub: 'We checked your year against every one of them.', cls: 'name' });
+  S.push({ ch: 'Chapter 4 · The 10 Laws', k: 'The laws you lived by', board: laws.map((l) => ({ n: l.n, name: l.short, lived: l.lived, proof: l.proof })), livedCount: lived.length });
+  S.push({ ch: 'Chapter 4 · The 10 Laws', k: `In ${year} you lived`, big: `${lived.length}/10`, count: lived.length, suffix: '/10', cls: 'huge frac', hold: true,
+    sub: lived.length === 10 ? 'Most people never read the laws. You lived every single one.' : lived.length >= 6 ? 'Most people never read the laws. You lived most of them.' : 'Most people never read the laws. You put them into practice.' });
+  S.push({ ch: 'Chapter 5 · Who you became', tease: true, big: `Your ${year} archetype is…`, cls: 'name', sub: 'Based on everything you chose to learn.' });
+  const tribe = f.community?.archetypes?.[arch.key];
+  S.push({ ch: 'Chapter 5 · Who you became', reveal: true, big: arch.name, cls: 'name', traits: arch.traits, power: arch.power,
+    tribe: tribe ? `You're one of ${fmt(tribe)} ${arch.name.replace(/^The /, '')}s in the Mindvalley family.` : null });
+
+  // Act 4 · The share moment
+  S.push({ ch: f.first ? `${f.first}'s ${year}` : `Your ${year}`, share: true, k: 'Your card is ready' });
+
+  // Act 5 · Looking forward. About them, never a sale: one law to live next, no product, no button.
+  if (left.length) {
+    const nextLaw = left[0];
+    S.push({ ch: `Your ${year + 1}`, k: `${plural(left.length, 'law')} left to live`, big: `Next: _${nextLaw.name}._`, cls: 'name',
+      sub: NEXT_STEP[nextLaw.n], locked: left.length > 1 ? left.slice(1).map((l) => ({ n: l.n, name: l.name })) : null });
+  } else S.push({ ch: `Your ${year + 1}`, k: 'All 10 laws', big: 'Rare _air._', cls: 'name', sub: 'Very few people live all ten in one year. Next year, go deeper into the ones that changed you most.' });
+  S.push({ ch: `See you in ${year + 1}`, big: 'Stay _extraordinary._', sub: 'With love, Mindvalley', cls: 'name', outro: true, shareAgain: true });
+
+  return {
+    ok: true, year, firstName: f.first, yearly: f.yearly,
+    archetype: { key: arch.key, name: arch.name, a1: arch.a1, a2: arch.a2, body: arch.body, traits: arch.traits },
+    props: { crown: f.programs >= 3, flame: (f.streak || 0) >= 14 || f.days >= (f.yearly ? 120 : 30), lotus: f.meditations >= 50, spark: f.started.length >= 2 },
+    lawsLived: lived.length, brules: br, teacher: f.teacher, slides: S, palette: arch.key,
+    share: { lived: lived.length, archetype: arch.name, traits: arch.traits, brule: br[0]?.belief || null,
+      status: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher}'s listeners` : f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of members` : null },
+  };
+}

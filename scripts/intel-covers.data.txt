@@ -1,0 +1,197 @@
+# Read from Program Intel's Programs page (intel.mindvalley.com/admin/programs) on 7 Dec 2026.
+# Images live in the public bucket storage.googleapis.com/mindvalley-program-images/.
+# PROGRAMS: title|slug|timestamp  (cover = programs/<slug>/cover-<timestamp>.webp)
+P Build Your Dream Community|belonging|1792334891997
+P Course Pro|coursepro|1792334847210
+P Digital Body Language: The New Rules of Connection|digital-body-language|1792334839630
+P Magnetic Charisma|charisma|1792334856386
+P Mastering Body Language: Truth, Lies, Love & Power|bodylanguage|1792334880134
+P Picture Perfect: The Art of Looking Good in Photos|lookgood|1792334772249
+P Reinventing Yourself|reinventing-yourself|1792334708799
+P Speak and Inspire|speak|1792334685346
+P The 7-Figure Creator|creator|1792334842299
+P The Champion Mindset|champion|1792334859257
+P The Queen Effect|queen|1792334713432
+P The Science of Personal Branding|personalbranding|1792334732090
+P The Stage Effect|stage|1792334680362
+P Total Self-Confidence|confidence|1792334854169
+P Becoming Irresistibly Sexy|sexy|1792334693183
+P Body Language for Dating & Attraction|attraction|1792334902443
+P Calling in "The One"|theone|1792334652582
+P Conscious Parenting Mastery|conscious-parenting|1792334851517
+P Conscious Uncoupling|conscious-uncoupling|1792334849543
+P Creating Friendships and Deep Connection|friendship|1792334815716
+P Healing from Heartbreak|heartbreak|1792334802376
+P Neo-Tantra: Discovering Energy Orgasms|neotantra|1792334744649
+P Quantum Love|quantumlove|1792334716529
+P Tantra Touch|tantra|1792334659021
+P The Energies of Love|love|1792334769605
+P The Science of Great Sex|greatsex|1792334812825
+P Waves of Pleasure|pleasure|1792334729375
+P Wild Woman Sensuality|sensuality|1792334695707
+P ZivaKids Grow|zivakidsgrow|1792334623816
+P ZivaKids Play|zivakidsplay|1792334621052
+P 5 Days To A Powerful Memory|memory|1792334756606
+P AI First Founder|ai-first-founder|1792335494640
+P Amplify with AI|ai|1792334907661
+P Becoming Focused and Indistractable|focus|1792334823461
+P Bold Conversations|bold-convos|1792334877290
+P Building an Unstoppable Brand|branding|1792334872471
+P Business Freedom Blueprint|freedom|1792334818493
+P Healing Burnout|burnout|1792334867628
+P Mastering Authentic Networking|networking|1792334742240
+P Maye Musk's 5 Rules of Life|mayemusk|1792334759595
+P Money EQ|money|1792334751638
+P Scale Your Business to $1 Million|scale|1792334700857
+P Smart Money|smartmoney|1792334688028
+P Superbrain|superbrain|1792334669202
+P Super Productivity|superproductivity|1792334666570
+P Super Reading|superreading|1792334663835
+P The Habit of Ferocity|peak|1792334736702
+P The Maestro's Guide to Leadership|maestro|1792124076457
+P The New Psychology of Winning|psychology-of-winning|1792334724379
+P The Power of Boldness|boldness|1792334874633
+P The Quest for Personal Mastery|personal-mastery|1792334734497
+P The Transformational Leader|transformational|1792334650502
+P Ultimate Leadership|leadership|1792334782461
+P Vivid Vision|vivid|1792334631299
+P Zero to $100 Million|millions|1792334753952
+P 10X Fitness|10x|1792334912045
+P 7 Days To Breaking Up With Sugar|sugarbreakup|1792334671776
+P Advanced Home Workouts|home-workout|1792334797058
+P Beyond Fasting|fasting|1792334828767
+P Body First|body-first|1792334882659
+P Gut Health for Better Mind, Body & Longevity|gut|1792334806780
+P Modern Qi Gong|qigong|1792334721575
+P Smarter Not Harder|biohacking|1792334888857
+P The Immunity Blueprint|immunity|1792334794734
+P The Longevity Blueprint|longevity|1792334774953
+P The Mastery of Sleep|sleep|1792334690666
+P The Mindvalley Yoga Quest|yoga|1792334626368
+P The Ultimate Guide to Supplements|supplements|1792334661604
+P The Way of the Kettlebell|kettlebells|1792334784422
+P Total Transformation Training|totaltransformation|1792335492087
+P Wildfit|wildfit|1792334628569
+P 10 Questions for Self-Love|selflove|1792334698355
+P Becoming More Loving|loving|1792334767086
+P Be Extraordinary|be-extraordinary|1792334894784
+P Be Extraordinary for Teens|teens/extraordinary|1792334654837
+P Calm Mind|calmmind|1792334864921
+P Creative Visualization|creative-visualization|1792334844812
+P Everyday Bliss|bliss|1792334885495
+P Forgiveness|forgiveness|1792334821278
+P From Awesome to Flawesome|awesome|1792334897639
+P Life Visioning Mastery|visioning|1792334634660
+P Live By Your Own Rules|ownrules|1792334739485
+P Magical Living|living|1792334777745
+P Mastering the Growth Mindset|growth|1792334809500
+P Rapid Transformational Hypnotherapy|rtt|1792334706340
+P Tapping into Emotional Mastery|tapping|1792334657057
+P The 3 Most Important Questions|questions|1792334710960
+P The 5 Elements of Happiness|happiness|1792334804652
+P The 6 Phase Meditation|learn-meditation|1792334780293
+P The Integral Life|integral|1792334789277
+P The M Word|mword|1792334749442
+P The Silva Ultramind System|ultramind|1792334647856
+P The Values Factor|values|1792334637414
+P Uncompromised Life|uncompromised|1792334642863
+P UNSHAKEABLE|unshakeable|1792334640401
+P A Journey to Infinitheism|infinite|1792334791957
+P Awaken the Species|awaken|1792334900015
+P A Yogi's Guide to Joy|sadhguru|1792334703793
+P Breathwork for Life|breathwork|1792334870100
+P Chakra Healing|chakra|1792334861856
+P Duality|duality|1792334836431
+P Energy Medicine|energy-medicine|1792334833724
+P Evolutionary Woman|evolutionary|1792334831322
+P Experience Lucid Dreaming|lucid|1792334765206
+P Feng Shui for Life|fengshui|1792334826297
+P Higher Self Activation|higherself|1792334799771
+P Mystic Brain|mystic-brain|1792334747200
+X Kwame Christian Quest on Negotiation|programs/negotiate/cover-1791632353628.jpg
+# TEACHERS: name|file in authors/ (.webp unless an extension is given)
+T Radha Agrawal|a8333223-159f-4e61-b6ed-a26fad5aa0bf-square-1792326489166
+T Jimmy Naraine|cbe1c2c5-0c13-4a74-b9e2-8b5f9fcfb249-square-1792326258401
+T Vishen Lakhiani|0e687544-0ca6-43d9-bad2-63f246bde7bc-square-1792451555005
+T Erica Dhawan|c554fa11-41eb-419b-851f-b87fa77630d0-square-1791530705433.jpg
+T Vanessa Van Edwards|58dcdbd8-569e-4e6d-9e26-ba3e44317a74-square-1792333090096
+T Allan & Barbara Pease|2a973db4-3fbf-43e0-88ca-f59c5f3f5303-square-1792326660503
+T Paulius Staniunas|163a2b59-b3ea-4a4d-8194-379533aee35f-square-1791986213148
+T Dorie Clark|6cca579d-75f8-4215-a7c3-127d4fa30225-square-1792132849929
+T Lisa Nichols|f4d76260-58e2-44be-994f-aea6d72847e8-square-1792326419602
+T John Lee Dumas|94f43bd8-78a7-4e8e-ad04-ab64c29f95dd-square-1792332831549
+T Florencia Andrés|0d07efa4-6700-4fb3-9f6b-9e736251c216-square-1792137762206
+T Rolene Strauss|18dfc136-d83b-4f36-be58-122fe4303cf3-square-1792326353122
+T Gerard Adams|cef625da-749e-4697-b3e0-13cbf7f53e15-square-1792128699995
+T Eric Edmeades|3823e0fb-639e-4bf3-a190-0627418579ab-square-1792136855556
+T Paul McKenna|343227aa-c26a-4b02-9850-d1b0157731f3-square-1791986770509
+T Sheila Kelley|7239c625-0788-4ed4-adf6-a3db4ea39f77-square-1792326554646
+T Linda Clemons|cdfc4743-7cf3-45c6-9f5a-2c931f0eebbc-square-1792137452809
+T Katherine Woodward Thomas|519577e7-6de9-45ee-8bb3-4ead063302be-square-1792326700693
+T Dr. Shefali|cc278b13-0f9e-4c3d-a734-658640ee7c92-square-1792135370224
+T Gahmya Drummond-Bey|962a8f49-715d-4b8c-99d5-ca79875e4c6b-square-1792127276272
+T Sheleana Aiyana|e79b85c3-65fa-4ccf-90de-33187c066104-square-1791902976811
+T Layla Martin|131d01b4-a77e-445c-ab4f-04ef79bfd1aa-square-1792326367176
+T Dr. Laura Berman|2cc78045-b387-4482-8440-d2037bb97d28-square-1792134209545
+T Psalm Isadora|a67e6309-697a-4b1a-a8fc-69ede44510f7-square-1792326633559
+T Donna Eden|aa3494c8-cfb3-4351-8d5e-b0afa67357fd-square-1792326386943
+T David Feinstein|7f2982b1-179b-4b26-96dd-9e38ed8b4cb8-square-1792131831156
+T Dr. Amy Killen|dadfd40b-265f-457f-950f-5448741e7c8c-square-1792132988440
+T Bibi Brzozka|3a288f31-69cc-4a3b-ae48-63115314f3d1-square-1792130156901
+T Rachel Pringle|3525b07f-83ba-4916-9197-8fd0262280fd-square-1792333072644
+T Emily Fletcher|5c5dffc0-7056-447d-8da4-2615aff9a317-square-1792136218208
+T Jim Kwik|7f6d6e9d-24ae-4cb9-9633-5fb4d54010da-square-1792332815182
+T Vykintas Glodenis|ee15a725-d38b-4464-a9b4-842521f588f4-square-1791882375643
+T Manon Dave|f5520cc4-f749-449d-8305-11c2ddd554c0-square-1792138591731
+T Nir Eyal|4a7b2885-bf40-4774-be79-1ed64bc8e668-square-1791988215213
+T Jeffrey Perlman|5da1fb3f-67ec-4e56-9056-4d3bc1f6bbfb-square-1792332789268
+T Dr. Romie Mushtaq|d4684427-94f5-4335-9d14-e8cba443e369-square-1792134471770
+T Kwame Christian|3d6d202a-a879-4d5a-a8ae-c0f2bd85902d-square-1792136157227
+T Keith Ferrazzi|213af796-2300-44c2-8de0-afa013b224a4-square-1792135501298
+T Maye Musk|69a7962b-3804-4297-877f-3b91dc7ce37f-square-1792326816194
+T Ken Honda|303d7306-1f32-4f2b-b641-64c812e558a7-square-1792326397985
+T Verne Harnish|756e6e6a-a0ce-4055-8303-01e796f09ecc-square-1792333093774
+T Jaspreet Singh|3c242342-b994-42ee-82f0-f33a024c4bda-square-1792326347810
+T Steven Kotler|2f0c5373-aa35-4dac-9af0-37488e1d00e5-square-1792326437201
+T Itay Talgam|2e4bad3f-5c7e-49a2-b034-894ec5652022-square-1791530736182.jpg
+T Denis Waitley|4cfd2d58-1a0a-421e-ba86-72b76d35b219-square-1792326797413
+T Naveen Jain|8ed67c07-05bb-4808-a082-5c85783a42e5-square-1792326686048
+T Srikumar Rao|7107e38f-87a2-474e-9b6d-78968158e030-square-1792326323253
+T Monty Moran|087a56f8-e3e5-4b8b-b70d-d33a230ac01f-square-1792326279639
+T Cameron Herold|1c805a38-d6e2-4b7e-b53a-169ce624e4c4-square-1792326502061
+T Miki Agrawal|25fe9eae-3bbb-471c-87b5-d8eb30c58b38-square-1791989775541
+T Lorenzo Delano|877a9d40-c7df-4bea-8c1d-00b464956873-square-1792326672517
+T Ronan Diego|e953d8d7-8cc5-41b2-9c1d-ea14013ce608-square-1791904547254
+T Jelena Lakic|c3e3486d-f368-4fc0-99a1-d5fea02bc555-square-1792138375576
+T Lee Holden|27185a82-ad22-4032-9088-085257998a4d-square-1792137620929
+T Dave Asprey|d4d0e5b8-9352-49c8-8fba-21554d7fecce-square-1791915575025
+T Ben Greenfield|44ff1c92-b95b-42fb-9790-282654d0b179-square-1792326766103
+T Michael Breus|3d0e25e5-20e2-428c-b91e-bc4cea53b27e-square-1792326244879
+T Cecilia Sardeo|17062be5-988f-4d6e-9550-d8bb69786149-square-1792326476568
+T Shawn Wells|61154e35-e739-44da-bb7f-e85f48c69703-square-1792326450204
+T Steve Cotter|7fb6a43d-8313-401c-9e65-ae091da8acb5-square-1792326463181
+T Christine Bullock|9d1c6332-81f4-46e0-b2f8-7a7dc1301d95-square-1792326612022
+T Kristina Mand-Lakhiani|29c555ff-b1b1-4c01-ac58-7a5574f4833f-square-1792332836602
+T Gelong Thubten|750e2d8d-5c88-401c-b91f-879b8659c207-square-1792326335378
+T Dr. Caroline Leaf|9aac7f4a-cad1-45ce-bf40-a8f1d5c67ec9-square-1792133597303
+T Marie Diamond|abf2a21e-a89c-4652-a8d6-2b58ba39ca54-square-1792333040565
+T Michael B. Beckwith|7c01db76-c3f6-482d-b393-6f1a041b3f14-square-1792326542234
+T Tim Storey|e5aa70a4-fa18-44f9-acf7-2d39662a7223-square-1792326579317
+T Marisa Peer|9461d8dd-de34-42f2-9769-9d89d04f5279-square-1792333051823
+T Jennifer Partridge|5c2b9bdc-0caf-4058-9df2-997d38983639-square-1792332805178
+T Dr. Tal Ben-Shahar|89abc817-a8bf-4551-8b95-d9332d81c993-square-1792326726769
+T Ken Wilber|9a925d27-30dc-46c1-bd32-d4b25c36b0b9-square-1792326712601
+T Jose Silva|160f8fa0-a65d-4f51-bba6-5128f4a6ebae-square-1792326748512
+T Dr. John DeMartini|03ed6e3f-d514-478e-9d96-928f7d619b39-square-1792133765762
+T Fayçal Sekkouah|f91b7976-9777-4f3e-97ae-668135f37823-square-1791531449446.jpg
+T Dr. Shadé Zahrai|24155b71-eb4a-4802-a618-8d2dfedd408b-square-1792326376226
+T Mahatria|c9a4b119-c1cb-4310-8cf5-942813038a8c-square-1792326567057
+T Neale Donald Walsch|5ee4118b-e97e-4766-885d-647cbd69e6cf-square-1792326515022
+T Sadhguru|c11cdab0-f4f5-4013-944c-40bdb8586399-square-1791904350426
+T Niraj Naik|6dc99e01-0947-49ce-8bce-bd6e0adf9ea3-square-1792333061846
+T Anodea Judith|5ec5e62c-58d2-48a8-b27c-7e00208bbc5a-square-1792326739279
+T Jeffrey Allen|119473ca-c548-4026-8bc2-6a0b334b9158-square-1792130994607
+T Barbara Marx Hubbard|8342ad48-ae08-41a0-88e1-20bbbdcc58b3-square-1792326592810
+T Charlie Morley|10a0d3f3-ae27-4413-9fff-085586e74ae4-square-1792326424788
+T Ariya Lorenz|87b29032-43ca-4f0b-8f48-1bd57ada6ba2-square-1792326828772
+T Dawson Church|4fd032b5-78c3-4dcd-9a4c-d933c3b3475e-square-1792132143131

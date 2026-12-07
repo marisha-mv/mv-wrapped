@@ -1,0 +1,111 @@
+// Full-year stats per customer, loaded once from a CSV export of the Metabase question
+// "Wrapped 2026 · yearly stats per member (EXPORT)" (https://mindvalley.metabaseapp.com/question/38811).
+// Accepts Metabase's download headers ("User ID", "Distinct values of Event Date", ...) or snake_case.
+// Keyed by the same id the email link carries. Missing file or missing person: the story falls back to CRM numbers.
+import { readFileSync, existsSync } from 'node:fs';
+import { pickArchetype } from './wrapped.mjs';
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') q = false;
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.length > 1 || r[0]);
+}
+
+const num = (v) => (v === '' || v == null ? null : Number(v));
+
+export function loadYearStats(path = process.env.YEAR_STATS_CSV) {
+  const map = new Map();
+  if (!path || !existsSync(path)) return map;
+  const [head, ...rows] = parseCSV(readFileSync(path, 'utf8'));
+  const alias = { 'user id': 'user_id', 'distinct values of event date': 'active_days', 'med → count': 'meditations_completed',
+    'meditations completed': 'meditations_completed', 'lessons completed': 'lessons_completed', 'quests completed': 'quests_completed' };
+  const ix = {};
+  head.forEach((h, i) => { const k = h.trim().toLowerCase(); ix[alias[k] || k.replace(/\s+/g, '_')] = ix[alias[k] || k.replace(/\s+/g, '_')] ?? i; });
+  // Metabase labels both quest columns "Quest → Count of rows matching condition": the first is lessons, the second quests.
+  const dup = head.map((h, i) => [h.trim().toLowerCase(), i]).filter(([h]) => h.startsWith('quest →')).map(([, i]) => i);
+  if (dup.length === 2) { ix.lessons_completed = dup[0]; ix.quests_completed = dup[1]; }
+  for (const r of rows) {
+    const id = r[ix.user_id];
+    if (!id) continue;
+    map.set(String(id), {
+      activeDays: num(r[ix.active_days]),
+      longestStreak: num(r[ix.longest_streak]),
+      meditationsCompleted: num(r[ix.meditations_completed]),
+      lessonsCompleted: num(r[ix.lessons_completed]),
+      questsCompleted: num(r[ix.quests_completed]),
+      topTeacher: r[ix.top_teacher] || null,
+      topQuests: (r[ix.top_quests] || '').split(' | ').filter(Boolean),
+    });
+  }
+  return map;
+}
+
+// Per-member breakdowns (Metabase 38812 lessons per quest, 38813 meditations per teacher), merged into the stats map.
+// Columns: user_id, <name>, <count>. Metabase headers vary, so we read by position.
+function loadPairs(path) {
+  const out = new Map();
+  if (!path || !existsSync(path)) return out;
+  const [, ...rows] = parseCSV(readFileSync(path, 'utf8'));
+  for (const r of rows) {
+    const [id, name, n] = r;
+    if (!id || !name) continue;
+    if (!out.has(id)) out.set(id, []);
+    out.get(id).push([name, Number(n) || 0]);
+  }
+  return out;
+}
+
+export function loadWarehouse({ stats = process.env.YEAR_STATS_CSV, quests = process.env.QUESTS_CSV, teachers = process.env.TEACHERS_CSV } = {}) {
+  const map = loadYearStats(stats);
+  for (const [id, list] of loadPairs(quests)) {
+    const s = map.get(id) || {};
+    const sorted = list.sort((a, b) => b[1] - a[1]);
+    map.set(id, { ...s, topQuests: sorted.slice(0, 3).map(([q]) => q), questsTouched: sorted.length, allQuests: sorted.map(([q]) => q),
+      questLessons: Object.fromEntries(sorted.map(([q, n]) => [q, n])) });
+  }
+  // Top teacher, and where each member ranks among that teacher's listeners ("top 3% of Emily Fletcher's listeners").
+  const byTeacher = new Map();
+  const pairs = loadPairs(teachers);
+  for (const [, list] of pairs) for (const [t, n] of list) { if (!byTeacher.has(t)) byTeacher.set(t, []); byTeacher.get(t).push(n); }
+  for (const arr of byTeacher.values()) arr.sort((a, b) => a - b);
+  for (const [id, list] of pairs) {
+    const s = map.get(id) || {};
+    const [t, n] = list.sort((a, b) => b[1] - a[1])[0] || [];
+    const arr = t ? byTeacher.get(t) : null;
+    map.set(id, { ...s, topTeacher: t || null, teacherTopPct: arr && arr.length >= 200 ? topPct(arr, n) : null });
+  }
+  // Community totals: the "you are part of something" numbers. Aggregates only, nobody identifiable.
+  const teacherListeners = Object.fromEntries([...byTeacher].map(([t, arr]) => [t, arr.length]));
+  const archetypes = {};
+  let meditations = 0;
+  for (const v of map.values()) {
+    meditations += v.meditationsCompleted || 0;
+    if (v.topQuests?.length) { const k = pickArchetype({ pathways: [], quests: v.topQuests, started: [] }).key; archetypes[k] = (archetypes[k] || 0) + 1; }
+  }
+  const community = { members: map.size, meditations, teacherListeners, archetypes };
+  for (const v of map.values()) v.community = community;
+  // Consistency rank among everyone in the export ("more consistent than 92% of members").
+  const days = [...map.values()].map((v) => v.activeDays).filter((d) => d != null).sort((a, b) => a - b);
+  if (days.length >= 200) for (const v of map.values()) if (v.activeDays != null) v.daysTopPct = topPct(days, v.activeDays);
+  return map;
+}
+
+// Share of people at or above this value, as a whole percent, never below 1. Sorted ascending input.
+function topPct(sorted, value) {
+  let lo = 0, hi = sorted.length; // first index with sorted[i] >= value
+  while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] < value) lo = m + 1; else hi = m; }
+  return Math.max(1, Math.ceil(((sorted.length - lo) / sorted.length) * 100));
+}
+export { topPct };
