@@ -119,7 +119,16 @@ export function loadWarehouse({ stats = process.env.YEAR_STATS_CSV, quests = pro
     meditations += v.meditationsCompleted || 0;
     if (v.topQuests?.length) { const k = pickArchetype({ pathways: [], quests: v.topQuests, started: [] }).key; archetypes[k] = (archetypes[k] || 0) + 1; }
   }
-  const community = { members: map.size, meditations, teacherListeners, archetypes };
+  // How many members worked on each outcome (memory, AI, public speaking...), as a share of all members.
+  let skillShare = {};
+  try {
+    const outcomes = JSON.parse(readFileSync(new URL('../outcomes.json', import.meta.url), 'utf8'));
+    const norm = (t) => String(t).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const counts = {};
+    for (const v of map.values()) { const seen = new Set(); for (const q of v.allQuests || []) { const o = outcomes[norm(q)]; if (o && !seen.has(o.skill)) { seen.add(o.skill); counts[o.skill] = (counts[o.skill] || 0) + 1; } } }
+    if (map.size >= 200) skillShare = Object.fromEntries(Object.entries(counts).map(([k, n]) => [k, Math.max(1, Math.round((n / map.size) * 100))]));
+  } catch { /* no outcomes file: no rarity lines */ }
+  const community = { members: map.size, meditations, teacherListeners, archetypes, skillShare };
   for (const v of map.values()) v.community = community;
   // Consistency rank among everyone in the export ("more consistent than 92% of members").
   const days = [...map.values()].map((v) => v.activeDays).filter((d) => d != null).sort((a, b) => a - b);

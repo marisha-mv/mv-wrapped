@@ -66,19 +66,25 @@ export const MOTTOS = { 1: 'I write my own rules.', 2: 'Not my brule.', 3: 'Peac
 const LAW_RARITY = [9, 7, 8, 6, 10, 4, 2, 3, 5, 1]; // the rarest law someone lived says the most about them
 
 // Their year as a story: start, quests begun and finished, the quiet month and the comeback, the peak.
-export function journey(f, year) {
+const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const third = (t) => t.replace(/\byour\b/g, 'their').replace(/\byourself\b/g, 'themselves');
+export function outcomeOf(q, outcomes) { if (!outcomes || !q) return null; return outcomes[String(q).toLowerCase().replace(/[^a-z0-9]/g, '')] || null; }
+
+export function journey(f, year, outcomes) {
   const m = f.months; if (!m || m.filter((d) => d > 0).length < 3) return null;
   const first = m.findIndex((d) => d > 0), active = m.filter((d) => d > 0), avg = active.reduce((a, b) => a + b, 0) / active.length;
   const peak = m.indexOf(Math.max(...m));
   const ms = [];
-  const at = (i, text, kind, w) => ms.push({ m: i, month: MONTHS[i], text, kind, w });
+  const at = (i, text, kind, w, prog = null) => ms.push({ m: i, month: MONTHS[i], text, kind, w, prog });
   const tl = f.questTimeline || {};
   const startsIn = (i) => Object.entries(tl).filter(([, t]) => t.start === i).map(([q]) => q);
   const s0 = startsIn(first);
-  at(first, s0.length ? `You started ${s0[0]}` : 'You began', 'start', 10);
+  const started = (q) => { const o = outcomeOf(q, outcomes); return o ? `You started ${o.ing}` : `You started ${q}`; };
+  const finished = (q) => { const o = outcomeOf(q, outcomes); return o ? `You ${o.past}` : `You finished ${q}`; };
+  at(first, s0.length ? started(s0[0]) : 'You began', 'start', 10, s0[0]);
   for (const [q, t] of Object.entries(tl)) {
-    if (t.finish != null) at(t.finish, `You finished ${q}`, 'finish', 8);
-    else if (t.start != null && t.start !== first) at(t.start, `You started ${q}`, 'start', 4);
+    if (t.finish != null) at(t.finish, finished(q), 'finish', 8, q);
+    else if (t.start != null && t.start !== first) at(t.start, started(q), 'start', 4, q);
   }
   // A quiet month after a strong start, then a month back at or above average: the comeback.
   let dip = -1, back = -1;
@@ -155,14 +161,14 @@ export function pickArchetype(f) {
   return { key, ...ARCHETYPES[key] };
 }
 
-export function brules(f, year) {
+export function brules(f, year, outcomes) {
   const out = [];
   const seen = new Set();
   const add = (belief, proof, weight) => { if (!seen.has(belief)) { seen.add(belief); out.push({ belief, proof, weight }); } };
   const evidence = [
-    ...(f.current ? [{ name: f.current.name, proof: f.current.lessons >= 3 ? `${f.current.lessons} lessons into ${f.current.name}` : `You started ${f.current.name}`, w: 3 }] : []),
-    ...f.quests.map((q, i) => ({ name: q, proof: f.questLessons[q] ? `${f.questLessons[q]} lessons of ${q}` : `${q}, ${i === 0 ? 'your number one quest' : 'one of your top quests'}`, w: 2.5 - i * 0.3 })),
-    ...f.started.map((p) => ({ name: p, proof: `You started ${p} in ${year}`, w: 2 })),
+    ...(f.current ? [{ name: f.current.name, proof: outcomeOf(f.current.name, outcomes) ? `This year you ${outcomeOf(f.current.name, outcomes).past}.` : `${f.current.lessons} lessons into ${f.current.name}`, w: 3 }] : []),
+    ...f.quests.map((q, i) => ({ name: q, proof: outcomeOf(q, outcomes) ? `This year you ${outcomeOf(q, outcomes).past}.` : f.questLessons[q] ? `${f.questLessons[q]} lessons of ${q}` : q, w: 2.5 - i * 0.3 })),
+    ...f.started.map((p) => ({ name: p, proof: outcomeOf(p, outcomes) ? `This year you ${outcomeOf(p, outcomes).past}.` : `You started ${p} in ${year}`, w: 2 })),
   ];
   for (const e of evidence) {
     const hit = PROGRAM_BRULES.find(([re]) => re.test(e.name));
@@ -212,13 +218,13 @@ const NEXT_STEP = {
   10: 'Ask yourself what you would do if you knew you could not fail. Then start small.',
 };
 
-export function buildWrapped(ctx, { year = 2026, stats = null, areas = null } = {}) {
+export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, outcomes = null } = {}) {
   if (ctx && !ctx.found && !stats) return { ok: false, reason: 'not_found' };
   if (!ctx?.usage && !stats) return { ok: false, reason: 'not_enough_activity', firstName: ctx?.firstName || null };
   const f = facts(ctx, stats, year);
   if (f.days < 5 && f.meditations < 10 && !f.quests.length) return { ok: false, reason: 'not_enough_activity', firstName: f.first };
 
-  const br = brules(f, year);
+  const br = brules(f, year, outcomes);
   const laws = lawsLived(f, br, year);
   const lived = laws.filter((l) => l.lived);
   if (lived.length < 3) return { ok: false, reason: 'not_enough_activity', firstName: f.first };
@@ -231,13 +237,20 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null } = 
   S.push({ ch: `Your ${year}`, big: 'You still made time for _you._', sub: "Here's what you did with it.", cls: 'name' });
 
   // Act 1b · The journey, January to December
-  const J = journey(f, year);
+  const J = journey(f, year, outcomes);
   if (J) {
     S.push({ ch: 'Your year', big: `Let's go back to _${MONTHS[J.milestones[0].m]}._`, cls: 'name', sub: 'Your year, month by month.' });
     S.push({ ch: 'Your year', k: `Your ${year}, month by month`, journey: J });
     if (J.back > 0) S.push({ ch: 'Your year', big: `_${MONTHS[J.dip]}_ got busy. In _${MONTHS[J.back]}_, you came back.`, cls: 'name',
       sub: "That's the whole game. Not never falling off. Always coming back." });
   }
+
+  // Their rarest move: the outcome the fewest members worked on.
+  const share = f.community?.skillShare || {};
+  const rare = f.quests.map((q) => ({ q, o: outcomeOf(q, outcomes) })).filter((x) => x.o && share[x.o.skill] != null && share[x.o.skill] <= 25)
+    .sort((a, b) => share[a.o.skill] - share[b.o.skill])[0];
+  if (rare) S.push({ ch: 'Your year', k: 'Your rarest move', big: `Only _${share[rare.o.skill]}%_ of Mindvalley members`, cls: 'name', cover: rare.q,
+    sub: `${capFirst(third(rare.o.past))} this year. You did.` });
 
   // Act 2 · Proof that builds
   if (f.days && f.yearly && f.days >= 20) {
@@ -260,8 +273,10 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null } = 
     ring: f.teacherTopPct && f.teacherTopPct <= 20 ? `TOP ${f.teacherTopPct}% OF ${f.teacher.toUpperCase()}'S LISTENERS` : `${f.teacher.toUpperCase()} · ${year}`,
     tribe: f.community?.teacherListeners?.[f.teacher] ? `You and ${fmt(f.community.teacherListeners[f.teacher] - 1)} others learned with ${f.teacher.split(' ')[0]} this year.` : null,
     portrait: f.teacher, tiles: f.topMeditations, sub: f.topMeditations.length ? 'Your most played:' : '' });
-  if (f.quests.length) S.push({ ch: 'Chapter 2 · Your guides', k: 'The quests you took on', big: `${f.quests.length === 1 ? 'One quest.' : `${f.quests.length} quests.`} _Real_ change.`, cls: 'name',
-    tiles: f.quests, done: true, sub: f.lessons ? `${fmt(f.lessons)} lessons this year.` : '' });
+  const skills = [...new Set(f.quests.map((q) => outcomeOf(q, outcomes)?.skill).filter(Boolean))];
+  const list = (a) => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+  if (f.quests.length) S.push({ ch: 'Chapter 2 · Your guides', k: 'What you worked on', big: skills.length ? `You worked on ${list(skills.slice(0, 3).map((x) => `_${x}_`))}.` : `${f.quests.length} quests. _Real_ change.`, cls: 'name',
+    tiles: f.quests, tileLabels: f.quests.map((q) => capFirst(outcomeOf(q, outcomes)?.skill || q)), done: true, sub: f.lessons ? `${fmt(f.lessons)} lessons this year.` : '' });
   const A = areaShares(f, areas);
   if (A && A.list.length) S.push({ ch: 'Chapter 2 · Your guides', k: 'Where your curiosity went', big: A.list.length === 1 ? `All in on _${A.list[0].area}._` : `Mostly _${A.list[0].area}._`, cls: 'name',
     areas: A.list.slice(0, 4), sub: A.unexplored.length ? `Still unexplored: ${A.unexplored.slice(0, 2).join(' and ')}. Maybe ${year + 1} is the year.` : 'You explored every corner of Mindvalley.' });
@@ -300,7 +315,7 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null } = 
     props: { crown: f.programs >= 3, flame: (f.streak || 0) >= 14 || f.days >= (f.yearly ? 120 : 30), lotus: f.meditations >= 50, spark: f.started.length >= 2 },
     lawsLived: lived.length, brules: br, teacher: f.teacher, slides: S, palette: arch.key,
     motto,
-    share: { lived: lived.length, archetype: arch.name, traits: arch.traits, brule: br[0]?.belief || null, motto,
+    share: { lived: lived.length, archetype: arch.name, traits: arch.traits, brule: br[0]?.belief || null, motto, skills: skills.slice(0, 3),
       status: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher}'s listeners` : f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of members` : null },
   };
 }

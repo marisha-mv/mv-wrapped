@@ -27,6 +27,7 @@ const COVERS = (() => {
   try { return Object.fromEntries(Object.entries(JSON.parse(readFileSync(path, 'utf8'))).map(([k, v]) => [norm(k), v])); } catch { return {}; }
 })();
 const AREAS = (() => { try { return JSON.parse(readFileSync(new URL('../areas.json', import.meta.url), 'utf8')); } catch { return null; } })();
+const OUTCOMES = (() => { try { return JSON.parse(readFileSync(new URL('../outcomes.json', import.meta.url), 'utf8')); } catch { return null; } })();
 function withCovers(w) {
   const wanted = new Set();
   for (const s of w.slides || []) [s.portrait, s.cover, ...(s.tiles || []), ...(s.stack || [])].filter(Boolean).forEach((t) => wanted.add(norm(t)));
@@ -80,7 +81,7 @@ async function handleWrapped(res, url) {
       if (r.busy && !stats) return message(res, 202, 'Making your Wrapped…', 'Lots of people are opening theirs right now. This page will refresh by itself.', 20);
       ctx = r.ctx || null;
     }
-    const w = buildWrapped(ctx, { year: YEAR, stats, areas: AREAS });
+    const w = buildWrapped(ctx, { year: YEAR, stats, areas: AREAS, outcomes: OUTCOMES });
     return w.ok ? page(res, 200, withCovers(w)) : waiting(res, w);
   } catch (e) {
     console.error('wrapped_error', e.message); // never log the id
@@ -108,7 +109,7 @@ export const server = http.createServer(async (req, res) => {
   if (url.pathname === '/w') return handleWrapped(res, url);
   if (url.pathname === '/demo') {
     const key = url.searchParams.get('as') || 'priya';
-    const w = buildWrapped(SAMPLES[key] || SAMPLES.priya, { year: YEAR, areas: AREAS, stats: url.searchParams.has('ninety') ? null : SAMPLE_STATS[key] || null });
+    const w = buildWrapped(SAMPLES[key] || SAMPLES.priya, { year: YEAR, areas: AREAS, outcomes: OUTCOMES, stats: url.searchParams.has('ninety') ? null : SAMPLE_STATS[key] || null });
     const demo = { demo: true, demoKeys: Object.keys(SAMPLES) };
     return w.ok ? page(res, 200, { ...withCovers(w), ...demo }) : waiting(res, w, demo);
   }

@@ -54,5 +54,6 @@ export const SAMPLE_STATS = {
 // Made-up community totals for /demo (the real ones are counted from the warehouse exports at start-up).
 export const SAMPLE_COMMUNITY = { members: 132500, meditations: 2140000,
   teacherListeners: { 'Vishen Lakhiani': 48213, 'Emily Fletcher': 21460, 'Eric Edmeades': 9310 },
-  archetypes: { mind: 31240, builder: 26810, mystic: 24390, body: 19870, connection: 16020, authority: 14170 } };
+  archetypes: { mind: 31240, builder: 26810, mystic: 24390, body: 19870, connection: 16020, authority: 14170 },
+  skillShare: { memory: 6, mindset: 14, purpose: 9, eating: 7, strength: 5, AI: 3, 'public speaking': 4, intuition: 5 } };
 for (const k of Object.keys(SAMPLE_STATS)) SAMPLE_STATS[k].community = SAMPLE_COMMUNITY;

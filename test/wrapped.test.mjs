@@ -113,3 +113,16 @@ test('journey: months, milestones and an honest comeback', () => {
 test('motto comes from the rarest law they lived', () => {
   assert.equal(buildWrapped(SAMPLES.priya, { stats: SAMPLE_STATS.priya }).motto, 'Unf*ckwithable.');
 });
+
+test('outcome language: a stranger understands what they worked on', async () => {
+  const fs = await import('node:fs');
+  const outcomes = JSON.parse(fs.readFileSync(new URL('../outcomes.json', import.meta.url), 'utf8'));
+  const p = buildWrapped(SAMPLES.priya, { stats: SAMPLE_STATS.priya, outcomes });
+  const j = p.slides.find((s) => s.journey).journey;
+  assert.ok(j.milestones.some((m) => /training your memory/.test(m.text)));
+  assert.equal(j.milestones.some((m) => /started Superbrain/.test(m.text)), false);
+  assert.ok(p.slides.some((s) => s.k === 'Your rarest move' && /6%/.test(s.big)));
+  assert.deepEqual(p.share.skills, ['memory', 'mindset', 'purpose']);
+  const a = buildWrapped(SAMPLES.aisha, { stats: SAMPLE_STATS.aisha, outcomes });
+  assert.ok(a.brules.some((b) => /build a business with AI/.test(b.proof)));
+});

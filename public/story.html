@@ -69,7 +69,7 @@ body{display:grid;place-items:center;background:radial-gradient(circle at 30% 20
 .jlist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
 .jlist li{display:flex;gap:10px;align-items:center;font:700 15px/1.3 Inter,sans-serif;opacity:0;transform:translateX(-14px);transition:all .45s cubic-bezier(.2,.8,.2,1)}
 .jlist li.on{opacity:1;transform:none}
-.jlist b{flex:none;min-width:44px;padding:5px 8px;border-radius:999px;background:#fff;color:var(--mv);font:800 11px 'Space Mono',monospace;text-align:center;letter-spacing:.06em}
+.jlist li small{display:block;font:600 11px Inter;opacity:.7;margin-top:1px}.jlist b{flex:none;min-width:44px;padding:5px 8px;border-radius:999px;background:#fff;color:var(--mv);font:800 11px 'Space Mono',monospace;text-align:center;letter-spacing:.06em}
 .jlist li.jk-peak b{background:var(--gold);color:var(--ink)}.jlist li.jk-back b{background:var(--pink);color:#fff}.jlist li.jk-dip.on{opacity:.75}
 /* Areas */
 .areas{display:grid;gap:10px}
@@ -84,7 +84,7 @@ body{display:grid;place-items:center;background:radial-gradient(circle at 30% 20
 .big.motto{font-size:clamp(40px,12vw,68px);line-height:.95}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .tile{display:grid;gap:7px;position:relative;color:var(--fg)}
-.tile span{font:700 12.5px/1.25 Inter,sans-serif}
+.tile span{font:800 13.5px/1.2 Inter,sans-serif}.tile em{font:600 11px/1.2 Inter,sans-serif;font-style:normal;opacity:.75}
 .slide.on .tile .cov{animation:tilt 4s ease-in-out infinite alternate}
 .tile:nth-child(2) .cov{animation-delay:-1.3s!important}.tile:nth-child(3) .cov{animation-delay:-2.6s!important}
 .tile .rank,.tile .done{position:absolute;top:-9px;z-index:2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12px Inter;box-shadow:0 6px 14px rgba(0,0,0,.3)}
@@ -129,6 +129,7 @@ body{display:grid;place-items:center;background:radial-gradient(circle at 30% 20
 .reveal-wrap{display:flex;flex-direction:column;gap:14px}
 .silhouette{width:56%;max-width:220px;align-self:center;filter:brightness(0) blur(5px)!important;opacity:.25;animation:breathe 1.6s ease-in-out infinite}
 .stage{position:relative;align-self:center;width:72%;max-width:280px;aspect-ratio:1;display:grid;place-items:center}
+.slide .cov.bigcover{width:min(46%,180px);align-self:flex-start;transform:rotate(-4deg)}
 .rays{position:absolute;inset:-25%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,201,60,.75) 0deg 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);animation:spin 14s linear infinite}
 .stage .avatar{width:88%;max-width:none;position:relative}
 .slide.on .stage .avatar{animation:popin 1s cubic-bezier(.3,1.6,.5,1) both,bob 3.2s 1s ease-in-out infinite alternate}
@@ -246,7 +247,7 @@ function slideHTML(s,i){
     const J=s.journey,mx=Math.max(...J.months,1),ML='JFMAMJJASOND',pins=new Set(J.milestones.map(x=>x.m));
     body=`<div ${r()}><span class="k">${h(s.k)}</span></div>
       <div class="jchart">${J.months.map((d,i)=>`<div class="jcol ${i===J.peak?'peak':''} ${i===J.dip?'dip':''}" data-h="${Math.max(4,Math.round(d/mx*100))}">${pins.has(i)?'<i></i>':''}<div class="jbar"></div><span>${ML[i]}</span></div>`).join('')}</div>
-      <ul class="jlist">${J.milestones.map(x=>`<li class="jk-${x.kind}" data-m="${x.m}"><b>${h(x.month.slice(0,3).toUpperCase())}</b>${h(x.text)}</li>`).join('')}</ul>`;
+      <ul class="jlist">${J.milestones.map(x=>`<li class="jk-${x.kind}" data-m="${x.m}"><b>${h(x.month.slice(0,3).toUpperCase())}</b><span>${h(x.text)}${x.prog?`<small>${h(x.prog)}</small>`:''}</span></li>`).join('')}</ul>`;
   } else if(s.guess){
     body=`<div ${r()}><span class="k">${h(s.k)}</span></div>${big}
       <div class="opts">${s.guess.options.map(v=>`<button ${r('opt')} type="button" data-v="${v}">${v} <small>days</small></button>`).join('')}</div>`;
@@ -264,6 +265,7 @@ function slideHTML(s,i){
   } else {
     body=`${s.stack?.length?`<div ${r('stack')}>${s.stack.slice(0,3).map(t=>coverHTML(t)).join('')}</div>`:''}
     ${s.portrait?`<div ${r()}>${portraitHTML(s.portrait,s.ring||s.portrait,i)}</div>`:''}
+    ${s.cover?`<div ${r()}>${coverHTML(s.cover,'bigcover')}</div>`:''}
     ${s.k?`<div ${r()}><span class="k">${h(s.k)}</span></div>`:''}
     ${s.share?`<div ${r('preview')}><img id="cardprev" alt="Your share card"></div>`:''}
     ${big}
@@ -272,7 +274,7 @@ function slideHTML(s,i){
     ${s.sub&&!s.tiles?`<p ${r()}><span class="sub" ${s.afterGuess?'data-aftersub="1"':''}>${h(s.sub)}</span></p>`:''}
     ${s.badge?`<div ${r('badge')}>${h(s.badge)}</div>`:''}
     ${s.tribe?`<div ${r('tribe')}><span class="dots"><span></span><span></span><span></span></span>${h(s.tribe)}</div>`:''}
-    ${s.tiles?.length?`${s.sub?`<p ${r()}><span class="note">${h(s.sub)}</span></p>`:''}<div class="tiles">${s.tiles.map((t,j)=>`<div ${r('tile')}>${s.done?'<span class="done">✓</span>':`<span class="rank">${j+1}</span>`}${coverHTML(t)}<span>${h(t)}</span></div>`).join('')}</div>`:''}
+    ${s.tiles?.length?`${s.sub?`<p ${r()}><span class="note">${h(s.sub)}</span></p>`:''}<div class="tiles">${s.tiles.map((t,j)=>`<div ${r('tile')}>${s.done?'<span class="done">✓</span>':`<span class="rank">${j+1}</span>`}${coverHTML(t)}<span>${h(s.tileLabels?.[j]||t)}</span>${s.tileLabels&&s.tileLabels[j]!==t?`<em>${h(t)}</em>`:''}</div>`).join('')}</div>`:''}
     ${s.strike?`<ul class="strike">${s.strike.map((x,j)=>`<li ${r('card')}><s style="--i:${j}">${h(x.belief)}</s><span>${h(x.proof)}</span></li>`).join('')}</ul>`:''}
     ${s.locked?`<ul class="locked">${s.locked.map(l=>`<li ${r()}><i>${l.n}</i>${h(l.name)}</li>`).join('')}</ul>`:''}
     ${s.share?`<div ${r('row')}><button class="btn" id="share" type="button">Share to Stories</button><button class="btn ghost" id="save" type="button">Post to feed</button></div>

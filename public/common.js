@@ -42,9 +42,13 @@ async function card(format='story'){
   x.textAlign='center';x.fillStyle='#fff';x.font=`700 ${32*fk}px "Space Mono", monospace`;x.fillText(`MY MINDVALLEY ${W.year}`,540,Y(880));
   x.fillStyle='#FFC93C';x.font=`italic 400 ${80*fk}px "Instrument Serif", Georgia, serif`;x.fillText("I'm",540,Y(975));
   x.fillStyle='#fff';fit(W.share.archetype,'800','Syne, sans-serif',124*fk,50,960);x.fillText(W.share.archetype,540,Y(1095));
-  x.font=`800 ${34*fk}px Inter, sans-serif`;const tw=W.share.traits.map(t=>x.measureText(t).width+60*fk);let cx=540-(tw.reduce((a,b)=>a+b,0)+20*(tw.length-1))/2;
-  W.share.traits.forEach((t,i)=>{x.fillStyle='#fff';x.beginPath();x.roundRect(cx,Y(1140),tw[i],72*fk,36*fk);x.fill();x.fillStyle='#170C2B';x.fillText(t,cx+tw[i]/2,Y(1140)+48*fk);cx+=tw[i]+20});
-  const bh=176*fk,by=Y(1270);x.fillStyle='#FFC93C';x.beginPath();x.roundRect(140,by,800,bh,40);x.fill();
+  // What they worked on, in words a stranger understands ("memory · AI · public speaking"); traits if unknown.
+  const chips=(W.share.skills&&W.share.skills.length?W.share.skills:W.share.traits).map(t=>t.charAt(0).toUpperCase()+t.slice(1));
+  if(W.share.skills&&W.share.skills.length){x.fillStyle='rgba(255,255,255,.85)';x.font=`700 ${24*fk}px "Space Mono", monospace`;x.fillText('THIS YEAR I WORKED ON',540,Y(1150))}
+  let cf=34*fk;do{x.font=`800 ${cf}px Inter, sans-serif`;cf-=2}while(chips.reduce((a,t)=>a+x.measureText(t).width+60*fk+20,0)>960&&cf>18);
+  const tw=chips.map(t=>x.measureText(t).width+60*fk);let cx=540-(tw.reduce((a,b)=>a+b,0)+20*(tw.length-1))/2;const cy2=Y(W.share.skills&&W.share.skills.length?1170:1140);
+  chips.forEach((t,i)=>{x.fillStyle='#fff';x.beginPath();x.roundRect(cx,cy2,tw[i],72*fk,36*fk);x.fill();x.fillStyle='#170C2B';x.fillText(t,cx+tw[i]/2,cy2+48*fk);cx+=tw[i]+20});
+  const bh=176*fk,by=Y(1278);x.fillStyle='#FFC93C';x.beginPath();x.roundRect(140,by,800,bh,40);x.fill();
   x.fillStyle='#170C2B';x.font=`800 ${100*fk}px Syne, sans-serif`;x.textAlign='left';const lt=`${W.share.lived}/10`,lw=x.measureText(lt).width;
   x.font=`800 ${30*fk}px Inter, sans-serif`;const tw2=x.measureText('Extraordinary Mind').width,gx=540-(lw+36+tw2)/2;
   x.font=`800 ${100*fk}px Syne, sans-serif`;x.fillText(lt,gx,by+bh*.7);
