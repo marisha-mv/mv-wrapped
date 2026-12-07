@@ -81,6 +81,9 @@ body{display:grid;place-items:center;background:radial-gradient(circle at 30% 20
 .slide.on .area .tr i{width:var(--w)}
 .slide.dark .area .tr{background:rgba(23,12,43,.15)}.slide.dark .area .tr i{background:var(--ink)}
 /* Motto */
+.def{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)}
+.def b{font:800 16px Inter}.def i{font:italic 400 18px 'Instrument Serif',Georgia,serif;margin:0 6px;opacity:.85}.def span{display:block;font:600 16px/1.4 Inter;margin-top:4px}
+.slide.dark .def{background:rgba(23,12,43,.08);border-color:rgba(23,12,43,.15)}
 .big.huge.word{font-size:clamp(84px,27vw,150px)}
 .years{display:grid;gap:8px}.years div{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:baseline;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.16)}
 .years div:last-child{background:#fff;color:var(--ink)}.years b{font:800 15px 'Space Mono',monospace}.years span{font:800 18px/1.25 Inter,sans-serif}
@@ -276,6 +279,7 @@ function slideHTML(s,i){
     ${s.together?`<div ${r('together-field')}><canvas class="tf"></canvas></div>`:''}
     ${s.areas?`<div class="areas">${s.areas.map(a=>`<div ${r('area')}><div class="lab"><span>${h(a.area)}</span><span>${a.pct}%</span></div><div class="tr"><i style="--w:${a.pct}%"></i></div></div>`).join('')}</div>`:''}
     ${s.sub&&!s.tiles?`<p ${r()}><span class="sub" ${s.afterGuess?'data-aftersub="1"':''}>${h(s.sub)}</span></p>`:''}
+    ${s.def?`<div ${r('def')}><b>${h(s.def[0].toLowerCase())}</b><i>${h(s.def[1])}</i><span>${h(s.def[2])}</span></div>`:''}
     ${s.badge?`<div ${r('badge')}>${h(s.badge)}</div>`:''}
     ${s.years?`<div ${r('years')}>${s.years.map(([y,m])=>`<div><b>${h(y)}</b><span>${h(m)}</span></div>`).join('')}</div>`:''}
     ${s.note?`<p ${r()}><span class="note">${h(s.note)}</span></p>`:''}
@@ -286,7 +290,7 @@ function slideHTML(s,i){
     ${s.locked?`<ul class="locked">${s.locked.map(l=>`<li ${r()}><i>${l.n}</i>${h(l.name)}</li>`).join('')}</ul>`:''}
     ${s.share?`<div ${r('row')}><button class="btn" id="share" type="button">Share to Stories</button><button class="btn ghost" id="save" type="button">Post to feed</button></div>
       <div ${r('row')}><label class="btn ghost" for="selfie" style="cursor:pointer">Add my photo</label><input id="selfie" type="file" accept="image/*" hidden></div>`:''}
-    ${s.motto?`<div ${r('row')}><button class="btn" data-motto="1" type="button">Share my motto</button></div>`:''}
+    ${s.motto?`<div ${r('row')}><button class="btn" data-motto="1" type="button">Share my word</button></div>`:''}
     ${s.shareAgain?`<div ${r('row')}><button class="btn" data-share="1" type="button">Share my Wrapped</button></div>`:''}`;
   }
   return `<section class="slide ${s.outro?'outro':''} ${p[3]?'dark':''}" data-i="${i}" style="--c1:${p[0]};--c2:${p[1]};--glow:${p[2]}"><div class="bg"><i></i><i></i><b></b></div><div class="inner">${body}</div></section>`;

@@ -60,14 +60,24 @@ export const LAWS = [
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const AREA_INFO = { Mind: 'Mind', Entrepreneur: 'Business & Career', Soul: 'Soul & Spirit', Longevity: 'Body & Longevity', Connection: 'Love & Connection', Authority: 'Voice & Authority', Lifebook: 'Life Vision' };
-// One motto per law, phrased the way people would actually post it.
-export const MOTTOS = { 1: 'I write my own rules.', 2: 'Not my brule.', 3: 'Peace is a practice.', 4: 'I upgraded my reality.', 5: 'Small steps. Every day.',
-  6: 'I bend reality.', 7: 'Joy first. Goals second.', 8: 'I see it. I build it.', 9: 'Unf*ckwithable.', 10: "I'm on a quest." };
+// One coined word per law, in the spirit of Vishen's Unf*ckwithable and Blissipline, with a dictionary-style definition.
+export const WORDS = {
+  1: ['Unscripted', 'adj.', 'Living by your own rules, not the script you were handed.'],
+  2: ['Brulebreaker', 'n.', 'Someone who stopped obeying rules they never chose.'],
+  3: ['Mindsmith', 'n.', 'One who forges their own state of mind, every day.'],
+  4: ['Beliefbender', 'n.', 'Someone who rewrote what they think is possible.'],
+  5: ['Unskippable', 'adj.', 'The one who shows up for themselves, no matter what.'],
+  6: ['Realitybender', 'n.', 'Someone who makes the impossible happen on purpose.'],
+  7: ['Blissipline', 'n.', 'Discipline that feels like joy.'],
+  8: ['Visionaire', 'n.', 'Someone who sees their future first, then builds it.'],
+  9: ['Unf*ckwithable', 'adj.', 'So at peace with yourself that nothing outside can shake you.'],
+  10: ['Questbound', 'adj.', 'Called by a purpose bigger than yourself, and answering.'],
+  all: ['Extraordinaire', 'n.', 'Lived all ten laws in one year.'],
+};
+export const MOTTOS = Object.fromEntries(Object.entries(WORDS).filter(([k]) => k !== 'all').map(([k, v]) => [k, v[0]]));
 const LAW_RARITY = [9, 7, 8, 6, 10, 4, 2, 3, 5, 1];
-// The word and motto for next year come from the law they haven't lived yet: personal, and pointed forward.
-export const WORD_2027 = { 1: ['Free', 'Break the pattern.'], 2: ['Rebel', 'Question everything.'], 3: ['Stillness', 'Peace first. Then everything else.'],
-  4: ['Rewire', 'Rewrite what I believe is possible.'], 5: ['Rhythm', 'Small steps. Every single day.'], 6: ['Bold', 'Bend reality.'],
-  7: ['Joy', 'Joy first. Goals second.'], 8: ['Vision', 'Dream it. Build it.'], 9: ['Unshakeable', 'Unf*ckwithable.'], 10: ['Purpose', 'Find the quest that is mine.'] }; // the rarest law someone lived says the most about them
+// Next year's word comes from the law they haven't lived yet: personal, and pointed forward.
+ // the rarest law someone lived says the most about them
 
 // Their year as a story: start, quests begun and finished, the quiet month and the comeback, the peak.
 const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -299,18 +309,19 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
     tribe: tribe ? `You're one of ${fmt(tribe)} ${arch.name.replace(/^The /, '')}s in the Mindvalley family.` : null });
 
   const mottoLaw = LAW_RARITY.find((n) => lived.some((l) => l.n === n));
-  const motto = MOTTOS[mottoLaw];
-  S.push({ ch: 'Chapter 5 · Who you became', k: `Your ${year} motto`, big: motto, cls: 'name motto', motto: true,
-    sub: `From the law you lived hardest: ${LAWS.find((l) => l.n === mottoLaw).name}.` });
+  const [motto, mPos, mDef] = WORDS[mottoLaw];
+  S.push({ ch: 'Chapter 5 · Who you became', k: `Your ${year} word`, big: motto, cls: 'name motto', motto: true,
+    def: [motto, mPos, mDef], sub: `From the law you lived hardest: ${LAWS.find((l) => l.n === mottoLaw).name}.` });
 
   // Act 4 · The share moment
   S.push({ ch: f.first ? `${f.first}'s ${year}` : `Your ${year}`, share: true, k: 'Your card is ready' });
 
   // Act 5 · Looking forward. A word for next year, from the law they haven't lived yet. About them, never a sale.
   const nextLaw = left[0];
-  const [word, motto27] = nextLaw ? WORD_2027[nextLaw.n] : ['Mastery', 'Go deeper.'];
-  S.push({ ch: `Your ${year + 1}`, k: `Your word for ${year + 1}`, big: `${word}.`, cls: 'huge word', word: true,
-    years: [[String(year), motto], [String(year + 1), motto27]], note: nextLaw ? NEXT_STEP[nextLaw.n] : 'Very few people live all ten laws in one year. Next year, go deeper into the ones that changed you most.' });
+  const [word, wPos, wDef] = nextLaw ? WORDS[nextLaw.n] : WORDS.all;
+  const motto27 = wDef;
+  S.push({ ch: `Your ${year + 1}`, k: `Your word for ${year + 1}`, big: word, cls: 'huge word', word: true,
+    def: [word, wPos, wDef], years: [[String(year), motto], [String(year + 1), word]], note: nextLaw ? NEXT_STEP[nextLaw.n] : 'Very few people live all ten laws in one year. Next year, go deeper into the ones that changed you most.' });
   S.push({ ch: `See you in ${year + 1}`, big: 'Stay _extraordinary._', sub: 'With love, Mindvalley', cls: 'name', outro: true, shareAgain: true });
 
   return {
