@@ -238,7 +238,110 @@ const NEXT_STEP = {
   10: 'Ask yourself what you would do if you knew you could not fail. Then start small.',
 };
 
+// Free users: no quests, but masterclasses, summit days and free meditations. Same story arc, built on curiosity.
+// stats: { free: true, masterclasses: [{ program, teacher, month }], summits: [{ name, days, month }], freeMeditations, months[12], community }
+export function buildFreeWrapped(ctx, s, { year = 2026, areas = null, outcomes = null } = {}) {
+  const first = ctx?.firstName || null;
+  const mcs = s.masterclasses || [], sums = s.summits || [];
+  const summitDays = sums.reduce((a, x) => a + (x.days || 1), 0);
+  const med = s.freeMeditations || 0;
+  const shows = mcs.length + summitDays + med;
+  if (shows < 3 || (!mcs.length && !summitDays)) return { ok: false, reason: 'not_enough_activity', firstName: first };
+  const programs = [...new Set(mcs.map((m) => m.program).filter(Boolean))];
+  const skills = [...new Set(programs.map((p) => outcomeOf(p, outcomes)?.skill).filter(Boolean))];
+  const tCount = {}; for (const m of mcs) if (m.teacher) tCount[m.teacher] = (tCount[m.teacher] || 0) + 1;
+  const teachers = Object.entries(tCount).sort((a, b) => b[1] - a[1]).map(([t]) => t);
+  const months = s.months || null, activeMonths = months ? months.filter((d) => d > 0).length : 0;
+  const list = (a) => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+  const POSS = /^(memory|intuition|focus|confidence|mindset|purpose|sleep|charisma|self-worth|self-belief|happiness|money mindset|gut health|presence|drive|leadership|personal brand|life vision|body language|stage presence)$/;
+  const curious = (p) => { const o = outcomeOf(p, outcomes); return o ? `You got curious about ${POSS.test(o.skill) ? 'your ' : ''}${o.skill}` : `You joined the ${p} masterclass`; };
+
+  const f = { first, pathways: [], quests: programs.slice(0, 3), started: [], questLessons: Object.fromEntries(programs.map((p) => [p, mcs.filter((m) => m.program === p).length])) };
+  const br = [];
+  const seenB = new Set();
+  for (const p of programs) { const hit = PROGRAM_BRULES.find(([re]) => re.test(p)); const o = outcomeOf(p, outcomes);
+    if (hit && !seenB.has(hit[1])) { seenB.add(hit[1]); br.push({ belief: hit[1], proof: o ? `You came to learn about ${o.skill} anyway.` : `You came to the ${p} masterclass anyway.` }); } }
+  if (shows >= 10) br.unshift({ belief: "I don't have time", proof: `You showed up ${fmt(shows)} times in ${year}.` });
+  const brules3 = br.slice(0, 3);
+
+  const proof = {
+    1: mcs.length >= 2 && 'You chose to learn what school never taught you',
+    2: brules3.length >= 2 && `${plural(brules3.length, 'brule')} broken`,
+    3: med >= 10 && 'You gave your mind quiet time',
+    4: mcs.length >= 4 && `${fmt(mcs.length)} masterclasses. New ways of seeing.`,
+    5: shows >= 25 && 'You made learning a habit',
+    6: summitDays >= 1 && 'You showed up to a summit',
+    7: med >= 30 && 'Discipline, with joy',
+    8: programs.some((p) => /lifebook/i.test(p)) && 'You started designing your life',
+    9: activeMonths >= 9 && shows >= 30 && 'You kept coming back, month after month',
+    10: teachers.length >= 4 && `You learned from ${teachers.length} different teachers`,
+  };
+  const laws = LAWS.map((l) => ({ ...l, lived: Boolean(proof[l.n]), proof: proof[l.n] || null }));
+  const lived = laws.filter((l) => l.lived);
+  const arch = pickArchetype(f);
+  const S = [];
+
+  S.push({ ch: `Your ${year}`, big: first ? `${first}, ${year} tried to keep you _busy._` : `${year} tried to keep you _busy._`, sub: 'Work. Family. The news. A thousand notifications.', cls: 'name', stack: programs });
+  S.push({ ch: `Your ${year}`, big: 'You still made time for _you._', sub: "Here's what you did with it.", cls: 'name' });
+
+  // Month by month, when we know it: each masterclass and summit becomes a moment.
+  if (months && activeMonths >= 3) {
+    const ms = [];
+    for (const m of mcs) if (m.month != null) ms.push({ m: m.month, month: MONTHS[m.month], text: curious(m.program), kind: 'start', prog: m.program, w: 5 });
+    for (const x of sums) if (x.month != null) ms.push({ m: x.month, month: MONTHS[x.month], text: `${plural(x.days || 1, 'day')} at ${x.name}`, kind: 'finish', prog: null, w: 8 });
+    const byMonth = new Map(); for (const x of ms.sort((a, b) => b.w - a.w)) if (!byMonth.has(x.m) && byMonth.size < 4) byMonth.set(x.m, x);
+    const milestones = [...byMonth.values()].sort((a, b) => a.m - b.m);
+    if (milestones.length >= 2) {
+      S.push({ ch: 'Your year', big: `Let's go back to _${MONTHS[milestones[0].m]}._`, cls: 'name', sub: 'Your year, month by month.' });
+      S.push({ ch: 'Your year', k: `Your ${year}, month by month`, journey: { months, milestones, peak: months.indexOf(Math.max(...months)), dip: -1, back: -1 } });
+    }
+  }
+
+  S.push({ ch: 'Chapter 1 · Showing up', k: `Times you showed up in ${year}`, big: fmt(shows), count: shows, cls: 'huge',
+    sub: [mcs.length && plural(mcs.length, 'masterclass', 'masterclasses'), summitDays && plural(summitDays, 'summit day'), med && plural(med, 'meditation')].filter(Boolean).join(' · ') + '. Nobody made you. You chose it.' });
+  if (programs.length) S.push({ ch: 'Chapter 2 · Your curiosity', k: 'What you got curious about', big: skills.length ? `You got curious about ${list(skills.slice(0, 3).map((x) => `_${x}_`))}.` : `${plural(programs.length, 'masterclass', 'masterclasses')}. _Real_ curiosity.`, cls: 'name',
+    tiles: programs.slice(0, 4), tileLabels: programs.slice(0, 4).map((p) => capFirst(outcomeOf(p, outcomes)?.skill || p)), sub: 'Curiosity is where every transformation starts.' });
+  if (teachers[0]) S.push({ ch: 'Chapter 2 · Your curiosity', k: 'The teacher you kept coming back to', big: teachers[0], cls: 'name', portrait: teachers[0], ring: `${teachers[0].toUpperCase()} · ${year}`,
+    tribe: s.community?.teacherListeners?.[teachers[0]] ? `You and ${fmt(s.community.teacherListeners[teachers[0]] - 1)} others learned with ${teachers[0].split(' ')[0]} this year.` : null,
+    sub: teachers.length > 1 ? `Plus ${list(teachers.slice(1, 3))}.` : '' });
+  if (summitDays) S.push({ ch: 'Chapter 2 · Your curiosity', k: 'In the room', big: plural(summitDays, 'day'), count: summitDays, suffix: summitDays === 1 ? ' day' : ' days', cls: 'huge',
+    sub: `at ${list(sums.map((x) => x.name).slice(0, 2))}. Whole days you gave to your growth.` });
+  const A = areaShares(f, areas);
+  if (A && A.list.length && A.list[0].pct > (A.list[1]?.pct || 0)) S.push({ ch: 'Chapter 2 · Your curiosity', k: 'Where your curiosity went', big: A.list.length === 1 ? `All in on _${A.list[0].area}._` : `Mostly _${A.list[0].area}._`, cls: 'name',
+    areas: A.list.slice(0, 4), sub: A.unexplored.length ? `Still unexplored: ${A.unexplored.slice(0, 2).join(' and ')}. Maybe ${year + 1} is the year.` : 'You explored every corner of Mindvalley.' });
+  if (brules3.length) S.push({ ch: 'Chapter 3 · The old you', k: 'Brules you broke', big: 'Remember when you said…', cls: 'name', strike: brules3, sub: 'Rules you were handed and never chose. You proved them wrong.' });
+
+  if (lived.length >= 3) {
+    S.push({ ch: 'Chapter 4 · The 10 Laws', big: 'Vishen wrote _10 Laws_ for an _extraordinary_ mind.', sub: 'We checked your year against every one of them.', cls: 'name' });
+    S.push({ ch: 'Chapter 4 · The 10 Laws', k: 'The laws you already live', board: laws.map((l) => ({ n: l.n, name: l.short, lived: l.lived, proof: l.proof })), livedCount: lived.length });
+    S.push({ ch: 'Chapter 4 · The 10 Laws', k: `In ${year} you lived`, big: `${lived.length}/10`, count: lived.length, suffix: '/10', cls: 'huge frac', hold: true,
+      sub: 'Most people never read the laws. You already started living them.' });
+  }
+  S.push({ ch: 'Chapter 5 · Who you became', tease: true, big: `Your ${year} archetype is…`, cls: 'name', sub: 'Based on everything you got curious about.' });
+  const tribe = s.community?.archetypes?.[arch.key];
+  S.push({ ch: 'Chapter 5 · Who you became', reveal: true, big: arch.name, cls: 'name', traits: arch.traits, power: arch.power,
+    tribe: tribe ? `You're one of ${fmt(tribe)} ${arch.name.replace(/^The /, '')}s in the Mindvalley family.` : null });
+  const mottoLaw = WORD_ORDER.find((n) => lived.some((l) => l.n === n)) || 2;
+  const [motto, mPos, mDef] = WORDS[mottoLaw];
+  S.push({ ch: 'Chapter 5 · Who you became', k: `Your ${year} word`, big: motto, cls: 'name motto', motto: true, def: [motto, mPos, mDef],
+    sub: lived.some((l) => l.n === mottoLaw) ? `From the law you lived hardest: ${LAWS.find((l) => l.n === mottoLaw).name}.` : 'For everyone who stopped obeying rules they never chose.' });
+  S.push({ ch: first ? `${first}'s ${year}` : `Your ${year}`, share: true, k: 'Your card is ready' });
+  S.push({ ch: `See you in ${year + 1}`, big: 'Stay _extraordinary._', sub: 'With love, Mindvalley', cls: 'name', outro: true, shareAgain: true });
+
+  return {
+    ok: true, free: true, year, firstName: first, yearly: true,
+    archetype: { key: arch.key, name: arch.name, a1: arch.a1, a2: arch.a2, body: arch.body, traits: arch.traits },
+    props: { crown: false, flame: shows >= 12, lotus: med >= 30, spark: programs.length >= 2 },
+    lawsLived: lived.length, brules: brules3, teacher: teachers[0] || null, slides: S, palette: arch.key, motto, mottoDef: mDef,
+    share: { lived: lived.length >= 3 ? lived.length : null, archetype: arch.name, traits: arch.traits, brule: brules3[0]?.belief || null, motto, skills: skills.slice(0, 3),
+      chipsLabel: 'THIS YEAR I GOT CURIOUS ABOUT',
+      badge: lived.length >= 3 ? null : { big: fmt(shows), lines: ['times I', 'showed up for', 'my growth'] },
+      status: lived.length >= 3 ? `Showed up ${fmt(shows)} times in ${year}` : null },
+  };
+}
+
 export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, outcomes = null } = {}) {
+  if (stats?.free) return buildFreeWrapped(ctx, stats, { year, areas, outcomes });
   if (ctx && !ctx.found && !stats) return { ok: false, reason: 'not_found' };
   if (!ctx?.usage && !stats) return { ok: false, reason: 'not_enough_activity', firstName: ctx?.firstName || null };
   const f = facts(ctx, stats, year);

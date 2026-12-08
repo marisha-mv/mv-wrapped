@@ -126,3 +126,19 @@ test('outcome language: a stranger understands what they worked on', async () =>
   const a = buildWrapped(SAMPLES.aisha, { stats: SAMPLE_STATS.aisha, outcomes });
   assert.ok(a.brules.some((b) => /build a business with AI/.test(b.proof)));
 });
+
+test('free users get their own story: curiosity, not quests, and never a fake law count', async () => {
+  const fs = await import('node:fs');
+  const outcomes = JSON.parse(fs.readFileSync(new URL('../outcomes.json', import.meta.url), 'utf8'));
+  const l = buildWrapped(SAMPLES.lena, { stats: SAMPLE_STATS.lena, outcomes });
+  assert.ok(l.ok && l.free);
+  const text = JSON.stringify(l.slides);
+  assert.ok(/got curious about/.test(text));
+  assert.equal(/lessons|quests finished|\$|price|offer/i.test(text), false);
+  assert.ok(l.lawsLived >= 3 && l.lawsLived <= 7, `free laws ${l.lawsLived}`);
+  const j = buildWrapped(SAMPLES.jo, { stats: SAMPLE_STATS.jo, outcomes });
+  assert.ok(j.ok && j.share.lived === null && j.share.badge); // too few laws: no X/10 on the card, a showed-up badge instead
+  assert.equal(j.slides.some((s) => s.board), false);
+  const none = buildWrapped({ found: true, firstName: 'X' }, { stats: { free: true, masterclasses: [{ program: 'Superbrain' }] } });
+  assert.equal(none.ok, false);
+});

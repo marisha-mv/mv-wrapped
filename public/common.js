@@ -44,15 +44,15 @@ async function card(format='story'){
   x.fillStyle='#fff';fit(W.share.archetype,'800','Syne, sans-serif',124*fk,50,960);x.fillText(W.share.archetype,540,Y(1095));
   // What they worked on, in words a stranger understands ("memory · AI · public speaking"); traits if unknown.
   const chips=(W.share.skills&&W.share.skills.length?W.share.skills:W.share.traits).map(t=>t.charAt(0).toUpperCase()+t.slice(1));
-  if(W.share.skills&&W.share.skills.length){x.fillStyle='rgba(255,255,255,.85)';x.font=`700 ${24*fk}px "Space Mono", monospace`;x.fillText('THIS YEAR I WORKED ON',540,Y(1150))}
+  if(W.share.skills&&W.share.skills.length){x.fillStyle='rgba(255,255,255,.85)';x.font=`700 ${24*fk}px "Space Mono", monospace`;x.fillText(W.share.chipsLabel||'THIS YEAR I WORKED ON',540,Y(1150))}
   let cf=34*fk;do{x.font=`800 ${cf}px Inter, sans-serif`;cf-=2}while(chips.reduce((a,t)=>a+x.measureText(t).width+60*fk+20,0)>960&&cf>18);
   const tw=chips.map(t=>x.measureText(t).width+60*fk);let cx=540-(tw.reduce((a,b)=>a+b,0)+20*(tw.length-1))/2;const cy2=Y(W.share.skills&&W.share.skills.length?1170:1140);
   chips.forEach((t,i)=>{x.fillStyle='#fff';x.beginPath();x.roundRect(cx,cy2,tw[i],72*fk,36*fk);x.fill();x.fillStyle='#170C2B';x.fillText(t,cx+tw[i]/2,cy2+48*fk);cx+=tw[i]+20});
   const bh=176*fk,by=Y(1278);x.fillStyle='#FFC93C';x.beginPath();x.roundRect(140,by,800,bh,40);x.fill();
-  x.fillStyle='#170C2B';x.font=`800 ${100*fk}px Syne, sans-serif`;x.textAlign='left';const lt=`${W.share.lived}/10`,lw=x.measureText(lt).width;
-  x.font=`800 ${30*fk}px Inter, sans-serif`;const tw2=x.measureText('Extraordinary Mind').width,gx=540-(lw+36+tw2)/2;
+  x.fillStyle='#170C2B';x.font=`800 ${100*fk}px Syne, sans-serif`;x.textAlign='left';const bg=W.share.badge||{big:`${W.share.lived}/10`,lines:['Laws of the','Extraordinary Mind','lived this year']};const lt=bg.big,lw=x.measureText(lt).width;
+  x.font=`800 ${30*fk}px Inter, sans-serif`;const tw2=Math.max(...bg.lines.map(t=>x.measureText(t).width)),gx=540-(lw+36+tw2)/2;
   x.font=`800 ${100*fk}px Syne, sans-serif`;x.fillText(lt,gx,by+bh*.7);
-  x.font=`800 ${30*fk}px Inter, sans-serif`;const tx=gx+lw+36;x.fillText('Laws of the',tx,by+bh*.4);x.fillText('Extraordinary Mind',tx,by+bh*.64);x.fillText('lived this year',tx,by+bh*.87);
+  x.font=`800 ${30*fk}px Inter, sans-serif`;const tx=gx+lw+36;bg.lines.forEach((t,i)=>x.fillText(t,tx,by+bh*[.4,.64,.87][i]));
   x.textAlign='center';
   if(W.share.status){const y=Y(1490),t=`★  ${W.share.status}`;fit(t,'800','Inter, sans-serif',40*fk,22,820);const w=x.measureText(t).width+70;
     x.fillStyle='#fff';x.beginPath();x.roundRect(540-w/2,y,w,86*fk,43*fk);x.fill();x.fillStyle='#170C2B';x.fillText(t,540,y+57*fk)}
@@ -65,7 +65,7 @@ async function card(format='story'){
 
 async function shareCard(format='story'){
   const blob=await card(format),file=new File([blob],`mindvalley-wrapped-${W.year}-${format}.png`,{type:'image/png'});
-  const text=`I'm ${W.share.archetype}. I live ${W.share.lived} of the 10 Laws of the Extraordinary Mind. How many do you live? ${W.shareUrl||W.friendUrl}`;
+  const text=W.share.lived?`I'm ${W.share.archetype}. I live ${W.share.lived} of the 10 Laws of the Extraordinary Mind. How many do you live? ${W.shareUrl||W.friendUrl}`:`I'm ${W.share.archetype}. My ${W.year} with Mindvalley. How many of the 10 Laws do you live? ${W.shareUrl||W.friendUrl}`;
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
