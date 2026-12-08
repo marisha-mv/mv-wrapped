@@ -2,12 +2,12 @@
 // Input: data/stats.csv, data/quests.csv, data/teachers.csv, data/months-h1.csv, data/months-h2.csv, data/milestones.csv, data/names.csv (optional)
 // Output: data/sql/000-schema.sql, data/sql/members-NNN.sql (~4 MB each), data/summary.json (for QA)
 // Member data never goes in git: data/ is ignored.
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { loadWarehouse } from '../src/yearstats.mjs';
 
 const d = (f) => new URL(`../data/${f}`, import.meta.url).pathname;
 const map = loadWarehouse({ stats: d('stats.csv'), quests: d('quests.csv'), teachers: d('teachers.csv'),
-  monthsH1: d('months-h1.csv'), monthsH2: d('months-h2.csv'), milestones: d('milestones.csv'), names: d('names.csv') });
+  monthsH1: existsSync(d('months.csv')) ? d('months.csv') : d('months-h1.csv'), monthsH2: d('months-h2.csv'), milestones: d('milestones.csv'), names: d('names.csv') });
 mkdirSync(d('sql'), { recursive: true });
 
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
