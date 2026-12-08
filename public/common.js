@@ -96,3 +96,48 @@ async function shareMotto(){
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
+
+// Share panel: a web page cannot open Instagram's Story editor directly (only native apps can), so we make the
+// share sheet route obvious: card ready, link copied for the link sticker, then the phone's share sheet.
+// The image is made BEFORE the tap on "Open Instagram", so navigator.share runs inside the tap (Safari requires it).
+async function openShareSheet(kind='story'){
+  document.getElementById('mvw-sheet')?.remove();
+  const css=`#mvw-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,4,24,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Inter,system-ui,sans-serif;animation:mvwF .2s ease}
+  #mvw-sheet .p{width:100%;max-width:480px;background:#fff;color:#170C2B;border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:mvwU .35s cubic-bezier(.2,.9,.3,1.1)}
+  #mvw-sheet .mvw-top{position:static;display:flex;gap:16px;align-items:center;margin:0;padding:0;transform:none}#mvw-sheet .mvw-img{position:static;flex:none;width:92px;aspect-ratio:9/16;object-fit:cover;border-radius:14px;box-shadow:0 8px 24px rgba(23,12,43,.25);background:#eee}
+  #mvw-sheet .feed .mvw-img{aspect-ratio:4/5}#mvw-sheet .mvw-h{position:static;font:800 22px/1.15 Syne,Inter,sans-serif;letter-spacing:-.01em;text-transform:none;color:#170C2B;margin:0 0 6px}#mvw-sheet .mvw-sub{position:static;font:500 14px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none;color:#170C2B;opacity:.7;margin:0}
+  #mvw-sheet ol{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}#mvw-sheet li{display:flex;gap:12px;align-items:center;font-size:16px;font-weight:600}
+  #mvw-sheet li b{flex:none;width:30px;height:30px;border-radius:50%;background:#7A12D4;color:#fff;display:grid;place-items:center;font-size:14px}
+  #mvw-sheet .ok{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:99px;background:#E7F8EE;color:#13804B;font-size:12px;font-weight:800}
+  #mvw-sheet .go{width:100%;border:0;border-radius:99px;padding:17px;font:800 17px Inter,sans-serif;color:#fff;background:linear-gradient(90deg,#F58529,#DD2A7B,#8134AF,#515BD4);cursor:pointer}
+  #mvw-sheet .go[disabled]{opacity:.5}#mvw-sheet .x{width:100%;border:0;background:none;padding:12px;font:600 15px Inter,sans-serif;color:#170C2B;opacity:.6;cursor:pointer}
+  @keyframes mvwU{from{transform:translateY(100%)}}@keyframes mvwF{from{opacity:0}}`;
+  const link=W.shareUrl||W.friendUrl, isMotto=kind==='motto', fmt=isMotto?'story':kind;
+  const caption=W.share.lived?`I'm ${W.share.archetype}. I live ${W.share.lived} of the 10 Laws of the Extraordinary Mind. How many do you live? ${link}`:`I'm ${W.share.archetype}. My ${W.year} with Mindvalley. How many of the 10 Laws do you live? ${link}`;
+  const copyText=fmt==='story'?link:caption;
+  const canFiles=!!(navigator.canShare&&navigator.share);
+  const steps=fmt==='story'
+    ?[`Tap <strong>Instagram</strong>`,`Choose <strong>Story</strong>`,`Add a <strong>link sticker</strong> and paste <span class="ok" id="mvw-ok">Link copied</span>`]
+    :[`Tap <strong>Instagram</strong>`,`Choose <strong>Post</strong>`,`Paste your caption <span class="ok" id="mvw-ok">Caption copied</span>`];
+  const el=document.createElement('div');el.id='mvw-sheet';el.setAttribute('role','dialog');el.setAttribute('aria-label','Share to Instagram');
+  el.innerHTML=`<style>${css}</style><div class="p ${fmt}"><div class="mvw-top"><img class="mvw-img" alt="" id="mvw-img"><div><div class="mvw-h">${fmt==='story'?'Share to your Story':'Post to your feed'}</div><p class="mvw-sub">${canFiles?'Three taps and it’s up.':'Save your card, then post it from your phone.'}</p></div></div>
+    <ol>${(canFiles?steps:[`Tap <strong>Save my card</strong>`,`Open Instagram on your phone`,fmt==='story'?`Add it to your Story with a <strong>link sticker</strong> <span class="ok" id="mvw-ok">Link copied</span>`:`Post it and paste your caption <span class="ok" id="mvw-ok">Caption copied</span>`]).map((t,i)=>`<li><b>${i+1}</b><span>${t}</span></li>`).join('')}</ol>
+    <button class="go" id="mvw-go" disabled>Getting your card ready…</button><button class="x" id="mvw-x">Not now</button></div>`;
+  el.addEventListener('click',e=>{e.stopPropagation();if(e.target===el)el.remove()});
+  document.body.appendChild(el);
+  el.querySelector('#mvw-x').onclick=()=>el.remove();
+  const copy=()=>{try{navigator.clipboard&&navigator.clipboard.writeText(copyText).catch(()=>{})}catch(e){}};
+  copy(); // copy right away too, so the step already reads true
+  const blob=await (isMotto?mottoCard():card(fmt));
+  const name=`mindvalley-wrapped-${W.year}-${isMotto?'word':fmt}.png`,file=new File([blob],name,{type:'image/png'});
+  el.querySelector('#mvw-img').src=URL.createObjectURL(blob);
+  const go=el.querySelector('#mvw-go');go.disabled=false;
+  const shareable=canFiles&&navigator.canShare({files:[file]});
+  go.textContent=shareable?'Open Instagram':'Save my card';
+  go.onclick=()=>{
+    copy();
+    try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'wrapped_share_click',format:isMotto?'word':fmt})}catch(e){}
+    if(shareable){navigator.share({files:[file]}).then(()=>el.remove()).catch(()=>{});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  };
+}

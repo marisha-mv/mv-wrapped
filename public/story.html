@@ -288,7 +288,7 @@ function slideHTML(s,i){
     ${s.tiles?.length?`${s.sub?`<p ${r()}><span class="note">${h(s.sub)}</span></p>`:''}<div class="tiles">${s.tiles.map((t,j)=>`<div ${r('tile')}>${s.done?'<span class="done">✓</span>':`<span class="rank">${j+1}</span>`}${coverHTML(t)}<span>${h(s.tileLabels?.[j]||t)}</span>${s.tileLabels&&s.tileLabels[j]!==t?`<em>${h(t)}</em>`:''}</div>`).join('')}</div>`:''}
     ${s.strike?`<ul class="strike">${s.strike.map((x,j)=>`<li ${r('card')}><s style="--i:${j}">${h(x.belief)}</s><span>${h(x.proof)}</span></li>`).join('')}</ul>`:''}
     ${s.locked?`<ul class="locked">${s.locked.map(l=>`<li ${r()}><i>${l.n}</i>${h(l.name)}</li>`).join('')}</ul>`:''}
-    ${s.share?`<div ${r('row')}><button class="btn" id="share" type="button">Share to Stories</button><button class="btn ghost" id="save" type="button">Post to feed</button></div>
+    ${s.share?`<div ${r('row')}><button class="btn" id="share" type="button">Share to Instagram Stories</button><button class="btn ghost" id="save" type="button">Post to Instagram</button></div>
       <div ${r('row')}><label class="btn ghost" for="selfie" style="cursor:pointer">Add my photo</label><input id="selfie" type="file" accept="image/*" hidden></div>`:''}
     ${s.motto?`<div ${r('row')}><button class="btn" data-motto="1" type="button">Share my word</button></div>`:''}
     ${s.shareAgain?`<div ${r('row')}><button class="btn" data-share="1" type="button">Share my Wrapped</button></div>`:''}`;
@@ -372,12 +372,13 @@ function render(){
   snd.addEventListener('click',e=>{e.stopPropagation();if(!SND.ctx)sndStart();else if(SND.on){SND.master.gain.value=0;SND.on=false}else{SND.master.gain.value=.55;SND.on=true}snd.textContent=SND.on?'Sound on':'Sound off'});
   if(still)go();
   const sh=document.getElementById('share'),sv=document.getElementById('save'),sf=document.getElementById('selfie');
-  if(sh)sh.onclick=e=>{e.stopPropagation();shareCard('story')};
-  if(sv)sv.onclick=e=>{e.stopPropagation();shareCard('feed')};
+  if(sh)sh.onclick=e=>{e.stopPropagation();openShareSheet('story')};
+  if(sv)sv.onclick=e=>{e.stopPropagation();openShareSheet('feed')};
   // The photo stays on the phone: it is drawn into the card locally and never uploaded.
   if(sf)sf.onchange=()=>{const f=sf.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{W.selfie=rd.result;const im=document.getElementById('cardprev');card('story').then(b=>{im.src=URL.createObjectURL(b)})};rd.readAsDataURL(f)};
-  phone.querySelectorAll('[data-share]').forEach(b=>b.onclick=e=>{e.stopPropagation();shareCard('story')});
-  phone.querySelectorAll('[data-motto]').forEach(b=>b.onclick=e=>{e.stopPropagation();shareMotto()});
+  phone.querySelectorAll('[data-share]').forEach(b=>b.onclick=e=>{e.stopPropagation();openShareSheet('story')});
+  phone.querySelectorAll('[data-motto]').forEach(b=>b.onclick=e=>{e.stopPropagation();openShareSheet('motto')});
+  if(W.demo&&/sheet=/.test(location.search))openShareSheet(new URLSearchParams(location.search).get('sheet'));
   if(W.demo&&/card=/.test(location.search))(new URLSearchParams(location.search).get('card')==='motto'?mottoCard():card(new URLSearchParams(location.search).get('card')==='feed'?'feed':'story')).then(b=>{const i=new Image();i.src=URL.createObjectURL(b);i.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;z-index:40';document.body.appendChild(i)});
 }
 </script>
