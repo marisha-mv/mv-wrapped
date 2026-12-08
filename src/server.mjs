@@ -28,6 +28,8 @@ const FRIEND_URL = process.env.FRIEND_URL || 'https://www.mindvalley.com/wrapped
 // The link inside every share: lands friends on mindvalley.com (where the site pixels build the Q5 retargeting audience)
 // and tags the visit so Wrapped traffic is countable in analytics.
 const SHARE_URL = `${FRIEND_URL}?utm_source=wrapped&utm_medium=social_share&utm_campaign=${process.env.SHARE_CAMPAIGN || 'wrapped-2026'}`;
+// Team QA: a few people's real stats, base64 JSON { "auth0|123": { firstName, activeDays, months, ... } } in an env var (never in the repo).
+const QA_STATS = (() => { try { return JSON.parse(Buffer.from(process.env.QA_STATS_B64 || '', 'base64').toString('utf8') || '{}'); } catch { return {}; } })();
 const YEAR_STATS = loadWarehouse(); // full-year numbers, top quests and teacher from the warehouse exports, keyed by Auth0 id
 // Official images: { "superbrain": "https://...jpg", "jim kwik": "https://...jpg" } keyed by title, slug or teacher name.
 // Filled from Program Intel's catalog. Anything missing gets a designed cover in the page.
@@ -83,7 +85,8 @@ async function handleWrapped(res, url) {
   if (!validSignature(u, s)) return message(res, 403, 'This link does not work', 'Open the link from your Mindvalley email again. Links only open your own Wrapped.');
   const prefix = process.env.CRM_ID_PREFIX ?? 'auth0|';
   try {
-    const stats = (await dbStats(u, prefix)) || YEAR_STATS.get(String(u)) || YEAR_STATS.get(`${prefix}${u}`) || null; // warehouse ids are auth0|<id>
+    const qa = QA_STATS[String(u)] || QA_STATS[`${prefix}${u}`] || null; // team QA before the full data load
+    const stats = (await dbStats(u, prefix)) || YEAR_STATS.get(String(u)) || YEAR_STATS.get(`${prefix}${u}`) || qa; // warehouse ids are auth0|<id>
     // The CRM adds first name, library and pathways when a key is set. Without it, the warehouse alone tells the story.
     let ctx = null;
     if (crmConfigured()) {
@@ -91,6 +94,7 @@ async function handleWrapped(res, url) {
       if (r.busy && !stats) return message(res, 202, 'Making your Wrapped…', 'Lots of people are opening theirs right now. This page will refresh by itself.', 20);
       ctx = r.ctx || null;
     }
+    if (!ctx && stats?.firstName) ctx = { found: true, firstName: stats.firstName };
     const w = buildWrapped(ctx, { year: YEAR, stats, areas: AREAS, outcomes: OUTCOMES });
     return w.ok ? page(res, 200, withCovers(w)) : waiting(res, w);
   } catch (e) {

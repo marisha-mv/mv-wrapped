@@ -350,7 +350,7 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
   const br = brules(f, year, outcomes);
   const laws = lawsLived(f, br, year);
   const lived = laws.filter((l) => l.lived);
-  if (lived.length < 3) return { ok: false, reason: 'not_enough_activity', firstName: f.first };
+  const showLaws = lived.length >= 3; // a lighter year still gets a Wrapped, just without a low score
   const arch = pickArchetype(f);
   const left = laws.filter((l) => !l.lived);
   const S = [];
@@ -407,11 +407,14 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
     sub: 'Rules you were handed and never chose. You proved them wrong.' });
 
   // Act 3 · The reveal
+  if (showLaws) {
   S.push({ ch: 'Chapter 4 · The 10 Laws', big: 'Vishen wrote _10 Laws_ for an _extraordinary_ mind.', sub: 'We checked your year against every one of them.', cls: 'name' });
   S.push({ ch: 'Chapter 4 · The 10 Laws', k: 'The laws you lived by', board: laws.map((l) => ({ n: l.n, name: l.short, lived: l.lived, proof: l.proof })), livedCount: lived.length });
   S.push({ ch: 'Chapter 4 · The 10 Laws', k: `In ${year} you lived`, big: `${lived.length}/10`, count: lived.length, suffix: '/10', cls: 'huge frac', hold: true,
     sub: lived.length === 10 ? 'Most people never read the laws. You lived every single one.' : lived.length >= 6 ? 'Most people never read the laws. You lived most of them.' : 'Most people never read the laws. You put them into practice.' });
-  S.push({ ch: 'Chapter 5 · Who you became', tease: true, big: `Your ${year} archetype is…`, cls: 'name', sub: 'Based on everything you chose to learn.' });
+  }
+  const learned = f.quests.length || f.started.length || f.pathways.length;
+  S.push({ ch: 'Chapter 5 · Who you became', tease: true, big: `Your ${year} archetype is…`, cls: 'name', sub: learned ? 'Based on everything you chose to learn.' : 'Based on how you showed up this year.' });
   const tribe = f.community?.archetypes?.[arch.key];
   S.push({ ch: 'Chapter 5 · Who you became', reveal: true, big: arch.name, cls: 'name', traits: arch.traits, power: arch.power,
     tribe: tribe ? `You're one of ${fmt(tribe)} ${arch.name.replace(/^The /, '')}s in the Mindvalley family.` : null });
@@ -419,7 +422,7 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
   const mottoLaw = lived.length === 10 ? 'all' : WORD_ORDER.find((n) => lived.some((l) => l.n === n)) || 2;
   const [motto, mPos, mDef] = WORDS[mottoLaw];
   S.push({ ch: 'Chapter 5 · Who you became', k: `Your ${year} word`, big: motto, cls: 'name motto', motto: true,
-    def: [motto, mPos, mDef], sub: mottoLaw === 'all' ? 'You lived every one of the 10 Laws this year.' : `From the law you lived hardest: ${LAWS.find((l) => l.n === mottoLaw).name}.` });
+    def: [motto, mPos, mDef], sub: mottoLaw === 'all' ? 'You lived every one of the 10 Laws this year.' : lived.some((l) => l.n === mottoLaw) ? `From the law you lived hardest: ${LAWS.find((l) => l.n === mottoLaw).name}.` : 'For everyone who stopped obeying rules they never chose.' });
 
   // Act 4 · The share moment
   S.push({ ch: f.first ? `${f.first}'s ${year}` : `Your ${year}`, share: true, k: 'Your card is ready' });
@@ -433,7 +436,7 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
     props: { crown: f.programs >= 3, flame: (f.streak || 0) >= 14 || f.days >= (f.yearly ? 120 : 30), lotus: f.meditations >= 50, spark: f.started.length >= 2 },
     lawsLived: lived.length, brules: br, teacher: f.teacher, slides: S, palette: arch.key,
     motto, mottoDef: mDef,
-    share: { lived: lived.length, archetype: arch.name, traits: arch.traits, brule: br[0]?.belief || null, motto, skills: skills.slice(0, 3),
+    share: { lived: showLaws ? lived.length : null, badge: showLaws ? null : { big: fmt(f.days), lines: ['days I', 'showed up for', 'my growth'] }, archetype: arch.name, traits: arch.traits, brule: br[0]?.belief || null, motto, skills: skills.slice(0, 3),
       status: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher}'s listeners` : f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of members` : null },
   };
 }
