@@ -122,7 +122,7 @@ function result(key){
     <div class="board fade">${LAWS.map(([l],i)=>`<div class="law ${answers[i]==='yes'?'lit':''}"><b>${i+1}</b>${esc(l)}</div>`).join('')}</div>
     <div class="row fade"><button class="btn" id="s1" type="button">Share to Stories</button><button class="btn ghost" id="s2" type="button">Post to feed</button></div>
     <p class="note fade">Challenge a friend: how many laws do they live?</p>
-    <p class="fade"><a href="https://www.mindvalley.com/" style="color:var(--mv);font-weight:700">Discover Mindvalley</a></p>`;
+    <p class="fade"><a href="https://www.mindvalley.com/" target="_top" style="color:var(--mv);font-weight:700">Discover Mindvalley</a></p>`;
   document.getElementById('s1').onclick=()=>shareCard('story');
   document.getElementById('s2').onclick=()=>shareCard('feed');
   try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'wrapped_quiz_complete',laws_lived:lived,archetype:key})}catch(e){}

@@ -112,7 +112,7 @@ function previewOk(req, url, res) {
 
 export const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  if ((url.pathname === '/demo' || url.pathname === '/' || url.pathname === '/quiz') && !previewOk(req, url, res)) {
+  if ((url.pathname === '/demo' || url.pathname === '/') && !previewOk(req, url, res)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('This preview needs its private link.');
   }
   if (url.pathname === '/healthz') { res.writeHead(200); return res.end('ok'); }
