@@ -72,8 +72,11 @@ const monthIdx = (v) => { const m = /^(\d{4})-(\d{2})/.exec(String(v)) || /(\w+)
   const names = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']; const i = names.indexOf(String(m[1]).slice(0, 3).toLowerCase()); return i < 0 ? null : i; };
 
 export function loadWarehouse({ stats = process.env.YEAR_STATS_CSV, quests = process.env.QUESTS_CSV, teachers = process.env.TEACHERS_CSV,
-  monthsH1 = process.env.MONTHS_H1_CSV, monthsH2 = process.env.MONTHS_H2_CSV, milestones = process.env.MILESTONES_CSV } = {}) {
+  monthsH1 = process.env.MONTHS_H1_CSV, monthsH2 = process.env.MONTHS_H2_CSV, milestones = process.env.MILESTONES_CSV, names = process.env.NAMES_CSV } = {}) {
   const map = loadYearStats(stats);
+  // First names (user_id, first_name) so the story can open with their name. Only for members already in the stats.
+  if (names && existsSync(names)) { const [, ...rows] = parseCSV(readFileSync(names, 'utf8'));
+    for (const [id, first] of rows) { const v = map.get(id); const n = String(first || '').trim(); if (v && n && n.length <= 30) v.firstName = n.charAt(0).toUpperCase() + n.slice(1); } }
   // Month by month (Metabase 38814 + 38815): user_id, month, days
   for (const path of [monthsH1, monthsH2]) {
     if (!path || !existsSync(path)) continue;
