@@ -54,12 +54,15 @@ export function loadYearStats(path = process.env.YEAR_STATS_CSV) {
 
 // Per-member breakdowns (Metabase 38812 lessons per quest, 38813 meditations per teacher), merged into the stats map.
 // Columns: user_id, <name>, <count>. Metabase headers vary, so we read by position.
+// The warehouse sometimes uses short author names; map them to the names our photos and copy use.
+const NAME_ALIAS = { vishen: 'Vishen Lakhiani' };
+const canon = (n) => NAME_ALIAS[String(n).trim().toLowerCase()] || String(n).trim();
 function loadPairs(path) {
   const out = new Map();
   if (!path || !existsSync(path)) return out;
   const [, ...rows] = parseCSV(readFileSync(path, 'utf8'));
   for (const r of rows) {
-    const [id, name, n] = r;
+    const [id, rawName, n] = r; const name = rawName && canon(rawName);
     if (!id || !name) continue;
     if (!out.has(id)) out.set(id, []);
     out.get(id).push([name, Number(n) || 0]);
@@ -112,7 +115,7 @@ export function loadWarehouse({ stats = process.env.YEAR_STATS_CSV, quests = pro
     const s = map.get(id) || {};
     const [t, n] = list.sort((a, b) => b[1] - a[1])[0] || [];
     const arr = t ? byTeacher.get(t) : null;
-    map.set(id, { ...s, topTeacher: t || null, teacherTopPct: arr && arr.length >= 200 ? topPct(arr, n) : null });
+    map.set(id, { ...s, topTeacher: t || null, topTeacherCount: n ?? null, teacherTopPct: arr && arr.length >= 200 ? topPct(arr, n) : null });
   }
   // Community totals: the "you are part of something" numbers. Aggregates only, nobody identifiable.
   const teacherListeners = Object.fromEntries([...byTeacher].map(([t, arr]) => [t, arr.length]));

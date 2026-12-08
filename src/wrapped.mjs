@@ -156,7 +156,7 @@ export function facts(ctx, stats, year) {
     months: s.months || null,
     questTimeline: s.questTimeline || null,
     teacherTopPct: s.teacherTopPct ?? null,
-    teacher: s.topTeacher || names(u.topMeditationTeachers, 1)[0] || names(u.topQuestTeachers, 1)[0] || null,
+    teacher: (s.topTeacher && (s.topTeacherCount == null || s.topTeacherCount >= 3) ? s.topTeacher : null) || (stats ? null : names(u.topMeditationTeachers, 1)[0] || names(u.topQuestTeachers, 1)[0]) || null, // one play is not a favourite
     topMeditations: names(u.topMeditations),
     quests: s.topQuests?.length ? s.topQuests.slice(0, 3) : names(u.topQuests),
     current: u.currentQuest?.name ? { name: u.currentQuest.name, lessons: u.currentQuest.lessonsDone || 0 } : null,
@@ -387,9 +387,9 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
   if (f.days) S.push({ ch: 'Chapter 1 · Showing up', afterGuess: f.yearly && f.days >= 20, k: f.yearly ? `Days you showed up in ${year}` : 'Days you practised, last 90', big: fmt(f.days), count: f.days, cls: 'huge',
     sub: f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of Mindvalley members.` : f.streak >= 7 ? `Longest streak: ${f.streak} days in a row.` : 'Every one a choice you made for yourself.',
     badge: f.daysTopPct && f.daysTopPct <= 25 && f.streak >= 7 ? `Longest streak: ${f.streak} days` : null });
-  if (f.meditations && !f.community?.meditations) S.push({ ch: 'Chapter 1 · Showing up', k: 'Meditations you finished', big: fmt(f.meditations), count: f.meditations, cls: 'huge',
+  if (f.meditations >= 10 && !f.community?.meditations) S.push({ ch: 'Chapter 1 · Showing up', k: 'Meditations you finished', big: fmt(f.meditations), count: f.meditations, cls: 'huge',
     sub: 'Finished, not just started. Minutes where the world had to wait.' });
-  if (f.community?.meditations && f.meditations) S.push({ ch: 'Chapter 1 · Showing up', k: `Together, Mindvalley members finished`, big: fmt(f.community.meditations), count: f.community.meditations, cls: 'huge frac', together: true,
+  if (f.community?.meditations && f.meditations >= 10) S.push({ ch: 'Chapter 1 · Showing up', k: `Together, Mindvalley members finished`, big: fmt(f.community.meditations), count: f.community.meditations, cls: 'huge frac', together: true,
     sub: `meditations in ${year}. ${fmt(f.meditations)} of them were yours. Finished, not just started.` });
   if (f.teacher) S.push({ ch: 'Chapter 2 · Your guides', k: 'The voice in your ear this year', big: f.teacher, cls: 'name',
     badge: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher.split(' ')[0]}'s listeners` : null,
