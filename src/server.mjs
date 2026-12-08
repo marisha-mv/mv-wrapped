@@ -76,7 +76,7 @@ const message = (res, status, title, body, refresh, extra = {}) => page(res, sta
 // Customers without a real year to celebrate: no Wrapped, a kind nudge instead.
 function waiting(res, w, extra) {
   const name = w.firstName ? `${w.firstName}, your` : 'Your';
-  return message(res, 200, `${name} Wrapped is waiting`, `There isn't enough practice on your account yet to tell your ${YEAR} story. Open the Mindvalley app and start today. Your ${YEAR + 1} Wrapped starts now.`, null, extra);
+  return message(res, 200, `${name} Wrapped is waiting`, `There isn't enough practice on your account yet to tell your ${YEAR} story. Start today in the Mindvalley app. Your ${YEAR + 1} Wrapped starts now.`, null, { cta: { label: 'Open the Mindvalley app', href: '/app' }, ...extra });
 }
 
 async function handleWrapped(res, url) {
@@ -119,6 +119,8 @@ export const server = http.createServer(async (req, res) => {
   if ((url.pathname === '/demo' || url.pathname === '/') && !previewOk(req, url, res)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('This preview needs its private link.');
   }
+  // Sends phones to the right store (the app opens instead if it's installed and the store link is a universal link).
+  if (url.pathname === '/app') { const ua = req.headers['user-agent'] || ''; const to = /android/i.test(ua) ? 'https://play.google.com/store/apps/details?id=com.mindvalley.mva' : /iphone|ipad|ipod/i.test(ua) ? 'https://apps.apple.com/app/id1108786610' : 'https://www.mindvalley.com/'; res.writeHead(302, { Location: to }); return res.end(); }
   if (url.pathname === '/healthz') { res.writeHead(200); return res.end('ok'); }
   if (url.pathname === '/w') return handleWrapped(res, url);
   if (url.pathname === '/demo') {

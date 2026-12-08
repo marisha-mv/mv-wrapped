@@ -108,7 +108,7 @@ function result(key){
   setProg(TOTAL);step.textContent='';
   const a=ARCH[key],lived=answers.filter(v=>v==='yes').length,some=answers.filter(v=>v==='some').length;
   document.documentElement.style.setProperty('--a1',a.a1);document.documentElement.style.setProperty('--a2',a.a2);
-  W={year:CFG.year,palette:key,friendUrl:CFG.friendUrl,shareUrl:CFG.shareUrl,archetype:{name:a.name,body:a.body,a1:a.a1,a2:a.a2,traits:a.traits},
+  W={year:CFG.year,palette:key,friendUrl:CFG.friendUrl,shareUrl:CFG.shareUrl+(CFG.shareUrl.includes("?")?"&":"?")+"utm_content=quiz",archetype:{name:a.name,body:a.body,a1:a.a1,a2:a.a2,traits:a.traits},
      props:{crown:lived>=7,flame:answers[4]==='yes',lotus:answers[2]==='yes',spark:answers[5]==='yes'},
      share:{lived,archetype:a.name,traits:a.traits,brule:null}};
   const line=lived>=7?'Most people never read the laws. You already live most of them.':lived>=4?'You are further along than you think. The rest is your next adventure.':'Every extraordinary life starts with one law. You have '+(some?`${some} already in motion.`:'all ten ahead of you.');

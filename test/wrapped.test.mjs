@@ -102,7 +102,7 @@ test('journey: months, milestones and an honest comeback', () => {
   const j = p.slides.find((s) => s.journey).journey;
   assert.equal(j.months.length, 12);
   assert.ok(j.milestones.length >= 2 && j.milestones.length <= 4);
-  assert.ok(j.milestones.some((m) => m.kind === 'back' && /didn't give up/.test(m.text)));
+  assert.ok(j.milestones.some((m) => m.kind === 'back' && /Back after a quiet July/.test(m.text))); // label sits on the comeback month
   assert.ok(p.slides.some((s) => /July.*got busy.*didn't give up/.test(s.big || '')));
   const m = buildWrapped(SAMPLES.marco, { stats: SAMPLE_STATS.marco });
   assert.equal(m.slides.some((s) => /came back/.test(s.big || '')), false); // no dip, no fake comeback

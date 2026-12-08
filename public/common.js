@@ -58,7 +58,7 @@ async function card(format='story'){
     x.fillStyle='#fff';x.beginPath();x.roundRect(540-w/2,y,w,86*fk,43*fk);x.fill();x.fillStyle='#170C2B';x.fillText(t,540,y+57*fk)}
   else if(W.share.brule&&format==='story'){x.fillStyle='rgba(255,255,255,.85)';x.font='700 26px "Space Mono", monospace';x.fillText('BRULE I BROKE',540,1515);
     x.fillStyle='#fff';fit(`"${W.share.brule}"`,'800','Inter, sans-serif',48,24,860);x.fillText(`"${W.share.brule}"`,540,1580);const w=x.measureText(`"${W.share.brule}"`).width;x.fillStyle='#FFC93C';x.fillRect(540-w/2,1563,w,7)}
-  x.fillStyle='#fff';x.font=`700 ${38*fk}px Inter, sans-serif`;x.fillText('How many laws do you live?',540,H-Y(180));
+  x.fillStyle='#fff';x.font=`700 ${38*fk}px Inter, sans-serif`;x.fillText('How many laws do you live?  @mindvalley',540,H-Y(180));
   x.fillStyle='#FFC93C';x.font=`800 ${40*fk}px Inter, sans-serif`;x.fillText(W.friendUrl.replace(/^https?:\/\/(www\.)?/,''),540,H-Y(118));
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
@@ -112,12 +112,13 @@ async function openShareSheet(kind='story'){
   #mvw-sheet .go{width:100%;border:0;border-radius:99px;padding:17px;font:800 17px Inter,sans-serif;color:#fff;background:linear-gradient(90deg,#F58529,#DD2A7B,#8134AF,#515BD4);cursor:pointer}
   #mvw-sheet .go[disabled]{opacity:.5}#mvw-sheet .x{width:100%;border:0;background:none;padding:12px;font:600 15px Inter,sans-serif;color:#170C2B;opacity:.6;cursor:pointer}
   @keyframes mvwU{from{transform:translateY(100%)}}@keyframes mvwF{from{opacity:0}}`;
-  const link=W.shareUrl||W.friendUrl, isMotto=kind==='motto', fmt=isMotto?'story':kind;
-  const caption=W.share.lived?`I'm ${W.share.archetype}. I live ${W.share.lived} of the 10 Laws of the Extraordinary Mind. How many do you live? ${link}`:`I'm ${W.share.archetype}. My ${W.year} with Mindvalley. How many of the 10 Laws do you live? ${link}`;
+  const isMotto=kind==='motto', fmt=isMotto?'story':kind;
+  const link=(W.shareUrl||W.friendUrl)+((W.shareUrl||W.friendUrl).includes('?')?'&':'?')+'utm_content='+(isMotto?'word':fmt);
+  const caption=W.share.lived?`I'm ${W.share.archetype}. I live ${W.share.lived} of the 10 Laws of the Extraordinary Mind. How many do you live? @mindvalley ${link}`:`I'm ${W.share.archetype}. My ${W.year} with @mindvalley. How many of the 10 Laws do you live? ${link}`;
   const copyText=fmt==='story'?link:caption;
   const canFiles=!!(navigator.canShare&&navigator.share);
   const steps=fmt==='story'
-    ?[`Tap <strong>Instagram</strong>`,`Choose <strong>Story</strong>`,`Add a <strong>link sticker</strong> and paste <span class="ok" id="mvw-ok">Link copied</span>`]
+    ?[`Tap <strong>Instagram</strong>`,`Choose <strong>Story</strong>`,`Tag <strong>@mindvalley</strong> and add a <strong>link sticker</strong> <span class="ok" id="mvw-ok">Link copied</span>`]
     :[`Tap <strong>Instagram</strong>`,`Choose <strong>Post</strong>`,`Paste your caption <span class="ok" id="mvw-ok">Caption copied</span>`];
   const el=document.createElement('div');el.id='mvw-sheet';el.setAttribute('role','dialog');el.setAttribute('aria-label','Share to Instagram');
   el.innerHTML=`<style>${css}</style><div class="p ${fmt}"><div class="mvw-top"><img class="mvw-img" alt="" id="mvw-img"><div><div class="mvw-h">${fmt==='story'?'Share to your Story':'Post to your feed'}</div><p class="mvw-sub">${canFiles?'Three taps and it’s up.':'Save your card, then post it from your phone.'}</p></div></div>

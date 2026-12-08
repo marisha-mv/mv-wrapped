@@ -41,7 +41,7 @@ const PROGRAM_BRULES = [
   [/abundance|wealth|money|finance/i, "Money doesn't come easily to me"],
   [/love|relationship|connection|tantra|dating/i, "I'm too set in my ways to change how I love"],
   [/parent|family/i, "I'll parent the way I was parented"],
-  [/ageless|fitness|body|yoga|10x|longevity/i, "I'm too old to get fit"],
+  [/ageless|fitness|body|yoga|10x|longevity/i, "I'll never be in great shape"],
   [/meditat|6 ?phase|calm|sleep|omvana/i, 'My mind is too busy to meditate'],
 ];
 
@@ -111,7 +111,7 @@ export function journey(f, year, outcomes) {
   let dip = -1, back = -1;
   for (let i = first + 1; i < 11; i++) if (m[i] <= Math.max(1, avg * 0.35) && m.slice(first, i).some((d) => d >= avg)) { dip = i; break; }
   if (dip > 0) back = m.findIndex((d, i) => i > dip && d >= avg);
-  if (dip > 0 && back > 0) at(back, `${MONTHS[dip]} got busy. You didn't give up.`, 'back', 9); else { dip = -1; back = -1; }
+  if (dip > 0 && back > 0) at(back, `Back after a quiet ${MONTHS[dip]}`, 'back', 9); else { dip = -1; back = -1; }
   const byMonth = new Map();
   for (const x of ms.sort((a, b) => b.w - a.w)) if (!byMonth.has(x.m) && byMonth.size < 4) byMonth.set(x.m, x);
   return { months: m, milestones: [...byMonth.values()].sort((a, b) => a.m - b.m), peak, dip, back };
@@ -198,7 +198,7 @@ export function brules(f, year, outcomes) {
   if (f.days >= (f.yearly ? 100 : 30)) add("I don't have time", f.yearly ? `${f.days} days of practice in ${year}` : `${f.days} of the last 90 days`, 1.4 + f.days / 365);
   if (f.questsDone >= 1) add('I never finish anything', `${plural(f.questsDone, 'quest')} finished`, 1.6);
   else if (f.current?.lessons >= 10) add('I never finish anything', `${f.current.lessons} lessons and counting`, 1.2);
-  if (f.started.length >= 2) add("I'm too old to learn new things", `${f.started.length} new programs in ${year}`, 1.1);
+  if (f.started.length >= 2) add("I can't start something new", `${f.started.length} new programs in ${year}`, 1.1);
   if (f.pathways.length >= 2) add("That's not for me", `You explored ${f.pathways.length} pathways`, 1);
   return out.sort((a, b) => b.weight - a.weight).slice(0, 3).map(({ belief, proof }) => ({ belief, proof }));
 }
@@ -218,7 +218,7 @@ export function lawsLived(f, br, year) {
     6: (f.started.length >= 1 && `Started ${f.started[0]}`) || (f.questsDone >= 1 && 'You finished what you started'),
     7: (f.streak >= 30 && `A ${f.streak}-day streak`) || (D >= daily.bliss && 'Discipline, with joy') || (C >= 200 && 'Discipline, with joy'),
     8: f.ownedText.includes('lifebook') && 'You designed your life in Lifebook',
-    9: (yearsIn >= 3 && `${yearsIn} years in. Still here.`) || (D >= daily.unf && C >= 80 && 'You kept going when stopping was easier'),
+    9: (yearsIn >= 3 && `${yearsIn} years in. Still here.`) || (D >= daily.unf && C >= 80 && `${fmt(D)} days and ${fmt(C)} meditations. Nothing stopped you.`),
     10: (f.questsDone >= 2 && `${f.questsDone} quests finished`) || (f.programs >= 4 && !f.crm && `${f.programs} quests explored`) || (f.pathways.length >= 2 && `${f.pathways.length} pathways explored`),
   };
   return LAWS.map((l) => ({ ...l, lived: Boolean(proof[l.n]), proof: proof[l.n] || null }));
@@ -267,8 +267,8 @@ export function buildFreeWrapped(ctx, s, { year = 2026, areas = null, outcomes =
   const proof = {
     1: mcs.length >= 2 && 'You chose to learn what school never taught you',
     2: brules3.length >= 2 && `${plural(brules3.length, 'brule')} broken`,
-    3: med >= 10 && 'You gave your mind quiet time',
-    4: mcs.length >= 4 && `${fmt(mcs.length)} masterclasses. New ways of seeing.`,
+    3: med >= 20 && 'You gave your mind quiet time',
+    4: mcs.length >= 5 && `${fmt(mcs.length)} masterclasses. New ways of seeing.`,
     5: shows >= 25 && 'You made learning a habit',
     6: summitDays >= 1 && 'You showed up to a summit',
     7: med >= 30 && 'Discipline, with joy',
@@ -306,10 +306,10 @@ export function buildFreeWrapped(ctx, s, { year = 2026, areas = null, outcomes =
     sub: teachers.length > 1 ? `Plus ${list(teachers.slice(1, 3))}.` : '' });
   if (summitDays) S.push({ ch: 'Chapter 2 · Your curiosity', k: 'In the room', big: plural(summitDays, 'day'), count: summitDays, suffix: summitDays === 1 ? ' day' : ' days', cls: 'huge',
     sub: `at ${list(sums.map((x) => x.name).slice(0, 2))}. Whole days you gave to your growth.` });
-  const A = areaShares(f, areas);
-  if (A && A.list.length && A.list[0].pct > (A.list[1]?.pct || 0)) S.push({ ch: 'Chapter 2 · Your curiosity', k: 'Where your curiosity went', big: A.list.length === 1 ? `All in on _${A.list[0].area}._` : `Mostly _${A.list[0].area}._`, cls: 'name',
+  const A = null; // areas slide off (see above)
+  if (A && A.list.length) S.push({ ch: 'Chapter 2 · Your curiosity', k: 'Where your curiosity went', big: A.list.length === 1 ? `All in on _${A.list[0].area}._` : `Mostly _${A.list[0].area}._`, cls: 'name',
     areas: A.list.slice(0, 4), sub: A.unexplored.length ? `Still unexplored: ${A.unexplored.slice(0, 2).join(' and ')}. Maybe ${year + 1} is the year.` : 'You explored every corner of Mindvalley.' });
-  if (brules3.length) S.push({ ch: 'Chapter 3 · The old you', k: 'Brules you broke', big: 'Remember when you said…', cls: 'name', strike: brules3, sub: 'Rules you were handed and never chose. You proved them wrong.' });
+  if (brules3.length) S.push({ ch: 'Chapter 3 · The old you', k: 'Brules you broke', big: 'Things people tell themselves…', cls: 'name', strike: brules3, sub: 'Your year proved them wrong.' });
 
   if (lived.length >= 3) {
     S.push({ ch: 'Chapter 4 · The 10 Laws', big: 'Vishen wrote _10 Laws_ for an _extraordinary_ mind.', sub: 'We checked your year against every one of them.', cls: 'name' });
@@ -324,7 +324,7 @@ export function buildFreeWrapped(ctx, s, { year = 2026, areas = null, outcomes =
   const mottoLaw = WORD_ORDER.find((n) => lived.some((l) => l.n === n)) || 2;
   const [motto, mPos, mDef] = WORDS[mottoLaw];
   S.push({ ch: 'Chapter 5 · Who you became', k: `Your ${year} word`, big: motto, cls: 'name motto', motto: true, def: [motto, mPos, mDef],
-    sub: lived.some((l) => l.n === mottoLaw) ? `From the law you lived hardest: ${LAWS.find((l) => l.n === mottoLaw).name}.` : 'For everyone who stopped obeying rules they never chose.' });
+    sub: lived.some((l) => l.n === mottoLaw) ? `From the rarest law you lived: ${LAWS.find((l) => l.n === mottoLaw).name}.` : 'For everyone who stopped obeying rules they never chose.' });
   S.push({ ch: first ? `${first}'s ${year}` : `Your ${year}`, share: true, k: 'Your card is ready' });
   S.push({ ch: `See you in ${year + 1}`, big: 'Stay _extraordinary._', sub: 'With love, Mindvalley', cls: 'name', outro: true, shareAgain: true });
 
@@ -372,7 +372,7 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
   const share = f.community?.skillShare || {};
   const rare = f.quests.map((q) => ({ q, o: outcomeOf(q, outcomes) })).filter((x) => x.o && share[x.o.skill] != null && share[x.o.skill] <= 25)
     .sort((a, b) => share[a.o.skill] - share[b.o.skill])[0];
-  if (rare) S.push({ ch: 'Your year', k: 'Your rarest move', big: `Only _${share[rare.o.skill]}%_ of Mindvalley members`, cls: 'name', cover: rare.q,
+  if (rare) S.push({ ch: 'Your year', k: 'Your rarest move', big: `Only _${share[rare.o.skill]}%_ of active Mindvalley members`, cls: 'name', cover: rare.q,
     sub: `${capFirst(third(rare.o.past))} this year. You did.` });
 
   // Act 2 · Proof that builds
@@ -385,13 +385,13 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
       big: `How many days do you think you showed up in ${year}?`, cls: 'name' });
   }
   if (f.days) S.push({ ch: 'Chapter 1 · Showing up', afterGuess: f.yearly && f.days >= 20, k: f.yearly ? `Days you showed up in ${year}` : 'Days you practised, last 90', big: fmt(f.days), count: f.days, cls: 'huge',
-    sub: f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of Mindvalley members.` : f.streak >= 7 ? `Longest streak: ${f.streak} days in a row.` : 'Every one a choice you made for yourself.',
+    sub: f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of active Mindvalley members.` : f.streak >= 7 ? `Longest streak: ${f.streak} days in a row.` : 'Every one a choice you made for yourself.',
     badge: f.daysTopPct && f.daysTopPct <= 25 && f.streak >= 7 ? `Longest streak: ${f.streak} days` : null });
   if (f.meditations >= 10 && !f.community?.meditations) S.push({ ch: 'Chapter 1 · Showing up', k: 'Meditations you finished', big: fmt(f.meditations), count: f.meditations, cls: 'huge',
     sub: 'Finished, not just started. Minutes where the world had to wait.' });
   if (f.community?.meditations && f.meditations >= 10) S.push({ ch: 'Chapter 1 · Showing up', k: `Together, Mindvalley members finished`, big: fmt(f.community.meditations), count: f.community.meditations, cls: 'huge frac', together: true,
     sub: `meditations in ${year}. ${fmt(f.meditations)} of them were yours. Finished, not just started.` });
-  if (f.teacher) S.push({ ch: 'Chapter 2 · Your guides', k: 'The voice in your ear this year', big: f.teacher, cls: 'name',
+  if (f.teacher) S.push({ ch: 'Chapter 2 · Your guides', k: 'Your most-played meditation teacher', big: f.teacher, cls: 'name',
     badge: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher.split(' ')[0]}'s listeners` : null,
     ring: f.teacherTopPct && f.teacherTopPct <= 20 ? `TOP ${f.teacherTopPct}% OF ${f.teacher.toUpperCase()}'S LISTENERS` : `${f.teacher.toUpperCase()} · ${year}`,
     tribe: f.community?.teacherListeners?.[f.teacher] ? `You and ${fmt(f.community.teacherListeners[f.teacher] - 1)} others learned with ${f.teacher.split(' ')[0]} this year.` : null,
@@ -399,12 +399,12 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
   const skills = [...new Set(f.quests.map((q) => outcomeOf(q, outcomes)?.skill).filter(Boolean))];
   const list = (a) => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
   if (f.quests.length) S.push({ ch: 'Chapter 2 · Your guides', k: 'What you worked on', big: skills.length ? `You worked on ${list(skills.slice(0, 3).map((x) => `_${x}_`))}.` : `${f.quests.length} quests. _Real_ change.`, cls: 'name',
-    tiles: f.quests, tileLabels: f.quests.map((q) => capFirst(outcomeOf(q, outcomes)?.skill || q)), done: true, sub: f.lessons ? `${fmt(f.lessons)} lessons this year.` : '' });
-  const A = areaShares(f, areas);
+    tiles: f.quests, tileLabels: f.quests.map((q) => capFirst(outcomeOf(q, outcomes)?.skill || q)), done: f.questTimeline ? f.quests.map((q) => f.questTimeline[q]?.finish != null) : null, sub: f.lessons ? `${fmt(f.lessons)} lessons this year.` : '' });
+  const A = null; // areas slide off: Intel's area groupings contradicted the outcome slide
   if (A && A.list.length) S.push({ ch: 'Chapter 2 · Your guides', k: 'Where your curiosity went', big: A.list.length === 1 ? `All in on _${A.list[0].area}._` : `Mostly _${A.list[0].area}._`, cls: 'name',
     areas: A.list.slice(0, 4), sub: A.unexplored.length ? `Still unexplored: ${A.unexplored.slice(0, 2).join(' and ')}. Maybe ${year + 1} is the year.` : 'You explored every corner of Mindvalley.' });
-  if (br.length) S.push({ ch: 'Chapter 3 · The old you', k: 'Brules you broke', big: 'Remember when you said…', cls: 'name', strike: br,
-    sub: 'Rules you were handed and never chose. You proved them wrong.' });
+  if (br.length) S.push({ ch: 'Chapter 3 · The old you', k: 'Brules you broke', big: 'Things people tell themselves…', cls: 'name', strike: br,
+    sub: 'Your year proved them wrong.' });
 
   // Act 3 · The reveal
   if (showLaws) {
@@ -422,7 +422,7 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
   const mottoLaw = lived.length === 10 ? 'all' : WORD_ORDER.find((n) => lived.some((l) => l.n === n)) || 2;
   const [motto, mPos, mDef] = WORDS[mottoLaw];
   S.push({ ch: 'Chapter 5 · Who you became', k: `Your ${year} word`, big: motto, cls: 'name motto', motto: true,
-    def: [motto, mPos, mDef], sub: mottoLaw === 'all' ? 'You lived every one of the 10 Laws this year.' : lived.some((l) => l.n === mottoLaw) ? `From the law you lived hardest: ${LAWS.find((l) => l.n === mottoLaw).name}.` : 'For everyone who stopped obeying rules they never chose.' });
+    def: [motto, mPos, mDef], sub: mottoLaw === 'all' ? 'You lived every one of the 10 Laws this year.' : lived.some((l) => l.n === mottoLaw) ? `From the rarest law you lived: ${LAWS.find((l) => l.n === mottoLaw).name}.` : 'For everyone who stopped obeying rules they never chose.' });
 
   // Act 4 · The share moment
   S.push({ ch: f.first ? `${f.first}'s ${year}` : `Your ${year}`, share: true, k: 'Your card is ready' });
@@ -437,6 +437,6 @@ export function buildWrapped(ctx, { year = 2026, stats = null, areas = null, out
     lawsLived: lived.length, brules: br, teacher: f.teacher, slides: S, palette: arch.key,
     motto, mottoDef: mDef,
     share: { lived: showLaws ? lived.length : null, badge: showLaws ? null : { big: fmt(f.days), lines: ['days I', 'showed up for', 'my growth'] }, archetype: arch.name, traits: arch.traits, brule: br[0]?.belief || null, motto, skills: skills.slice(0, 3),
-      status: f.teacherTopPct && f.teacherTopPct <= 20 ? `Top ${f.teacherTopPct}% of ${f.teacher}'s listeners` : f.daysTopPct && f.daysTopPct <= 25 ? `More consistent than ${100 - f.daysTopPct}% of members` : null },
+      status: showLaws && f.days ? `${fmt(f.days)} days I showed up in ${year}` : null },
   };
 }

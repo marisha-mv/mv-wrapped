@@ -238,7 +238,7 @@ function confetti(n=140){const cv=FX.cv;if(!cv)return;const r=cv.getBoundingClie
     if(FX.parts.length)requestAnimationFrame(loop);else{FX.run=false;x.clearRect(0,0,cv.width,cv.height)}})()}}
 
 if(!W||!W.ok){
-  root.innerHTML=`<div class="msg"><div class="k">Mindvalley Wrapped</div><h1>${h(W?.title||'Not found')}</h1><p>${h(W?.body||'')}</p></div>${demoNav()}`;
+  root.innerHTML=`<div class="msg"><div class="k">Mindvalley Wrapped</div><h1>${h(W?.title||'Not found')}</h1><p>${h(W?.body||'')}</p>${W?.cta?`<p><a class="btn" href="${h(W.cta.href)}">${h(W.cta.label)}</a></p>`:''}</div>${demoNav()}`;
   if(W?.refresh)setTimeout(()=>location.reload(),W.refresh*1000);
 } else render();
 
@@ -285,7 +285,7 @@ function slideHTML(s,i){
     ${s.note?`<p ${r()}><span class="note">${h(s.note)}</span></p>`:''}
     ${s.word?`<div ${r('row')}><button class="btn" data-motto="1" type="button">Share my ${W.year+1} word</button></div>`:''}
     ${s.tribe?`<div ${r('tribe')}><span class="dots"><span></span><span></span><span></span></span>${h(s.tribe)}</div>`:''}
-    ${s.tiles?.length?`${s.sub?`<p ${r()}><span class="note">${h(s.sub)}</span></p>`:''}<div class="tiles">${s.tiles.map((t,j)=>`<div ${r('tile')}>${s.done?'<span class="done">✓</span>':`<span class="rank">${j+1}</span>`}${coverHTML(t)}<span>${h(s.tileLabels?.[j]||t)}</span>${s.tileLabels&&s.tileLabels[j]!==t?`<em>${h(t)}</em>`:''}</div>`).join('')}</div>`:''}
+    ${s.tiles?.length?`${s.sub?`<p ${r()}><span class="note">${h(s.sub)}</span></p>`:''}<div class="tiles">${s.tiles.map((t,j)=>`<div ${r('tile')}>${(Array.isArray(s.done)?s.done[j]:s.done)?'<span class="done">✓</span>':`<span class="rank">${j+1}</span>`}${coverHTML(t)}<span>${h(s.tileLabels?.[j]||t)}</span>${s.tileLabels&&s.tileLabels[j]!==t?`<em>${h(t)}</em>`:''}</div>`).join('')}</div>`:''}
     ${s.strike?`<ul class="strike">${s.strike.map((x,j)=>`<li ${r('card')}><s style="--i:${j}">${h(x.belief)}</s><span>${h(x.proof)}</span></li>`).join('')}</ul>`:''}
     ${s.locked?`<ul class="locked">${s.locked.map(l=>`<li ${r()}><i>${l.n}</i>${h(l.name)}</li>`).join('')}</ul>`:''}
     ${s.share?`<div ${r('row')}><button class="btn" id="share" type="button">Share to Instagram Stories</button><button class="btn ghost" id="save" type="button">Post to Instagram</button></div>
